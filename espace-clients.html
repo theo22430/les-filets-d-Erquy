@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Commander – Les Filets d'Erquy</title>
+<title>Espace clients – Les Filets d'Erquy</title>
 <link rel="icon" href="logo.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -60,6 +60,11 @@ textarea{min-height:90px;resize:vertical}
 .st.confirmee,.st.prete,.st.livree{border-color:var(--ok);color:var(--ok)}
 .st.annulee{border-color:var(--red);color:var(--red)}
 .mute{color:var(--mute);font-size:14px}
+.sheet{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:16px;background:var(--bg)}
+.sheet header{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.sheet img{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+.sheet .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.today{background:var(--red);color:#fff;font:700 12px Inter,sans-serif;padding:3px 10px;border-radius:999px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -70,8 +75,8 @@ textarea{min-height:90px;resize:vertical}
 </div></nav>
 
 <header class="top"><div class="in">
-  <h1>Commander</h1>
-  <p>Créez votre compte, composez votre commande et choisissez la date souhaitée. Nous la confirmons avec vous par téléphone ou par e-mail.</p>
+  <h1>Espace clients</h1>
+  <p>Créez votre compte gratuit pour consulter chaque jour nos feuilles de cours à jour.</p>
 </div></header>
 
 <main>
@@ -127,33 +132,27 @@ textarea{min-height:90px;resize:vertical}
   <section id="vApp" hidden>
     <div class="bar">
       <div><h2 style="margin:0" id="hello">Bonjour</h2><div class="mute" id="who"></div></div>
-      <div class="tabs">
-        <div class="seg" role="group" aria-label="Sections"><button type="button" data-tab="new" aria-pressed="true">Nouvelle commande</button><button type="button" data-tab="mine" aria-pressed="false">Mes commandes</button><button type="button" data-tab="admin" aria-pressed="false" id="tAdmin" hidden>Gestion</button></div>
-        <button class="btn ghost sm" id="logout" type="button">Me déconnecter</button>
-      </div>
+      <button class="btn ghost sm" id="logout" type="button">Me déconnecter</button>
     </div>
 
-    <div id="pNew" class="card">
-      <h2>Ma commande</h2>
-      <form id="fCmd" novalidate>
+    <div id="adminBox" class="card" hidden>
+      <h2>Déposer une feuille de cours</h2>
+      <p class="mute">Réservé à l'administrateur. Ajoutez une photo ou un PDF : tous les clients connectés le voient aussitôt. Supprimez les anciennes feuilles pour garder uniquement les cours du jour.</p>
+      <form id="fUp" novalidate>
         <div class="g">
-          <label>Date souhaitée <small>(au plus tôt demain, pas le dimanche)</small><input type="date" id="cDate" required></label>
-          <label>Créneau<select id="cCren"><option value="matin">Matin</option><option value="apres-midi">Après-midi</option></select></label>
-          <label>Mode<select id="cMode"><option value="livraison">Livraison</option><option value="retrait">Retrait au port d'Erquy</option></select></label>
+          <label>Titre<input id="uTitre" maxlength="120" value="Feuille de cours" required></label>
+          <label>Date du cours<input type="date" id="uDate" required></label>
+          <label class="full">Fichier <small>(photo JPG/PNG/WebP ou PDF, 10 Mo maximum)</small><input type="file" id="uFile" accept="image/jpeg,image/png,image/webp,application/pdf" multiple required></label>
         </div>
-        <label id="adrBox" style="margin-bottom:14px">Adresse de livraison<input id="cAdr" maxlength="300" autocomplete="street-address"></label>
-        <h3 style="margin:18px 0 10px">Produits</h3>
-        <div id="lines"></div>
-        <button class="btn ghost sm" type="button" id="addLine">+ Ajouter un produit</button>
-        <label style="margin-top:18px">Remarques <small>(facultatif)</small><textarea id="cNotes" maxlength="1000" placeholder="Horaire précis, consignes de livraison, produit souhaité qui n'est pas dans la liste…"></textarea></label>
-        <p class="mute" style="margin-top:10px">Les prix sont ceux du jour : nous vous les confirmons avant la préparation. Pour une commande le jour même, appelez le 02 96 63 66 05.</p>
-        <button class="btn" type="submit" id="cGo">Envoyer ma commande</button>
-        <div class="msg err" id="cErr" hidden></div><div class="msg ok" id="cOk" hidden></div>
+        <button class="btn" type="submit" id="uGo">Publier</button>
+        <div class="msg err" id="uErr" hidden></div><div class="msg ok" id="uOk" hidden></div>
       </form>
     </div>
 
-    <div id="pMine" class="card" hidden><h2>Mes commandes</h2><div id="mineList"></div></div>
-    <div id="pAdmin" class="card" hidden><h2>Toutes les commandes</h2><div id="adminList"></div></div>
+    <div class="card">
+      <h2>Feuilles de cours</h2>
+      <div id="coursList"><p class="mute">Chargement…</p></div>
+    </div>
   </section>
 </main>
 
@@ -178,10 +177,6 @@ const errTxt=e=>{const m=(e&&e.message)||'';
   if(/Password should/i.test(m))return 'Mot de passe trop court (8 caractères minimum).';
   return m||'Une erreur est survenue. Réessayez.'};
 
-/* date helpers (Paris) */
-const parisToday=()=>{const p=new Intl.DateTimeFormat('fr-CA',{timeZone:'Europe/Paris'}).format(new Date());return p};
-const addDays=(iso,n)=>{const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
-const frDate=iso=>new Date(iso+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
 
 /* auth tabs */
 pressed([$('tLogin'),$('tSign')],$('tLogin'));
@@ -237,85 +232,81 @@ async function loadUser(){
   $('vAuth').hidden=true;$('vApp').hidden=false;
   $('hello').textContent='Bonjour '+(profil?profil.prenom:'');
   $('who').textContent=profil?(profil.type_compte==='pro'?'Compte professionnel · '+(profil.societe||''):'Compte particulier')+' · '+profil.email:user.email;
-  $('tAdmin').hidden=!isAdmin;
-  if(profil&&!$('cAdr').value)$('cAdr').value=[profil.adresse,profil.code_postal+' '+profil.ville].join(', ');
-  if(!$('lines').children.length)addLine();
+  $('adminBox').hidden=!isAdmin;
+  loadCours();
 }
 sb.auth.onAuthStateChange((ev)=>{setTimeout(loadUser,0)});
-$('logout').onclick=async()=>{await sb.auth.signOut();$('lines').innerHTML='';$('cOk').hidden=true};
+$('logout').onclick=async()=>{await sb.auth.signOut()};
 
-/* onglets */
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
-  const t=b.dataset.tab;pressed([...document.querySelectorAll('[data-tab]')],b);
-  $('pNew').hidden=t!=='new';$('pMine').hidden=t!=='mine';$('pAdmin').hidden=t!=='admin';
-  if(t==='mine')loadMine();if(t==='admin')loadAdmin()});
+/* feuilles de cours */
+const BUCKET='cours';
+const frDate=iso=>new Date(iso+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+const parisToday=()=>new Intl.DateTimeFormat('fr-CA',{timeZone:'Europe/Paris'}).format(new Date());
+$('uDate').value=parisToday();
 
-/* formulaire de commande */
-const dEl=$('cDate');dEl.min=addDays(parisToday(),1);dEl.max=addDays(parisToday(),60);
-$('cMode').onchange=()=>{$('adrBox').hidden=$('cMode').value!=='livraison'};
-dEl.addEventListener('change',()=>{const d=new Date(dEl.value+'T12:00:00Z');dEl.setCustomValidity(d.getUTCDay()===0?'Pas de préparation le dimanche':'')});
-function prodOptions(){
-  const cats=[...new Set(CAT.map(p=>p.c))];
-  return '<option value="">Choisir un produit…</option>'+cats.map(c=>'<optgroup label="'+esc(c)+'">'+CAT.filter(p=>p.c===c).map(p=>'<option>'+esc(p.n)+'</option>').join('')+'</optgroup>').join('')+'<option value="__autre">Autre (à préciser en remarque)</option>'}
-function addLine(){
-  const div=document.createElement('div');div.className='line';
-  div.innerHTML='<label class="p">Produit<select class="sp">'+prodOptions()+'</select></label>'+
-   '<label class="c">Calibre / conditionnement<select class="sc"><option value="">—</option></select></label>'+
-   '<label>Quantité<input class="sq" type="number" min="0.1" max="10000" step="0.1" value="1" inputmode="decimal"></label>'+
-   '<label>Unité<select class="su"><option>kg</option><option>pièce</option><option>colis</option></select></label>'+
-   '<button type="button" class="x" aria-label="Retirer cette ligne">×</button>';
-  div.querySelector('.sp').onchange=e=>{const p=CAT.find(x=>x.n===e.target.value);
-    div.querySelector('.sc').innerHTML='<option value="">'+(p?'Choisir…':'—')+'</option>'+(p?p.o.map(o=>'<option>'+esc(o)+'</option>').join(''):'')};
-  div.querySelector('.x').onclick=()=>{if($('lines').children.length>1)div.remove()};
-  $('lines').appendChild(div)}
-$('addLine').onclick=()=>{if($('lines').children.length<60)addLine()};
+async function loadCours(){
+  const box=$('coursList');
+  const {data:rows,error}=await sb.from('feuilles_cours').select('*').order('date_cours',{ascending:false}).order('id',{ascending:false}).limit(60);
+  if(error){box.innerHTML='<p class="mute">Impossible de charger les feuilles de cours.</p>';return}
+  if(!rows.length){box.innerHTML='<p class="mute">Aucune feuille de cours déposée pour le moment.</p>';return}
+  const {data:urls}=await sb.storage.from(BUCKET).createSignedUrls(rows.map(r=>r.chemin),3600);
+  const U=Object.fromEntries((urls||[]).map(u=>[u.path,u.signedUrl]));
+  const today=parisToday();
+  box.innerHTML=rows.map(r=>{
+    const u=U[r.chemin];
+    const body=!u?'<p class="mute">Fichier indisponible.</p>':
+      r.type_fichier==='image'?'<a href="'+esc(u)+'" target="_blank" rel="noopener"><img src="'+esc(u)+'" alt="'+esc(r.titre)+'" loading="lazy"></a>':
+      '<a class="btn sm" href="'+esc(u)+'" target="_blank" rel="noopener">Ouvrir le PDF</a>';
+    const adm=isAdmin?'<div class="row"><button class="btn ghost sm" data-ed="'+r.id+'" type="button">Modifier titre / date</button><button class="btn ghost sm" data-del="'+r.id+'" type="button">Supprimer</button></div>':'';
+    return '<article class="sheet"><header><h3>'+esc(r.titre)+'</h3><span>'+(r.date_cours===today?'<span class="today">Aujourd’hui</span> ':'')+esc(frDate(r.date_cours))+'</span></header>'+body+adm+'</article>'}).join('');
+  if(isAdmin){
+    box.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
+      const r=rows.find(x=>x.id==b.dataset.del);
+      if(!confirm('Supprimer « '+r.titre+' » ?'))return;
+      const d=await sb.from('feuilles_cours').delete().eq('id',r.id);
+      if(d.error)return alert('Suppression impossible.');
+      await sb.storage.from(BUCKET).remove([r.chemin]);loadCours()});
+    box.querySelectorAll('[data-ed]').forEach(b=>b.onclick=async()=>{
+      const r=rows.find(x=>x.id==b.dataset.ed);
+      const t=prompt('Nouveau titre',r.titre);if(t===null)return;
+      const d=prompt('Date du cours (AAAA-MM-JJ)',r.date_cours);if(d===null)return;
+      if(!t.trim()||!/^\d{4}-\d{2}-\d{2}$/.test(d))return alert('Titre ou date invalide.');
+      const u=await sb.from('feuilles_cours').update({titre:t.trim().slice(0,120),date_cours:d}).eq('id',r.id);
+      if(u.error)return alert('Modification impossible.');loadCours()})}
+}
 
-$('fCmd').onsubmit=async e=>{e.preventDefault();hideAll($('cErr'),$('cOk'));
-  const lignes=[];
-  for(const d of $('lines').children){
-    const produit=d.querySelector('.sp').value,calibre=d.querySelector('.sc').value,q=parseFloat(d.querySelector('.sq').value);
-    if(!produit)continue;
-    if(!(q>0))return show($('cErr'),'Vérifiez les quantités.');
-    lignes.push({produit:produit==='__autre'?'Autre produit (voir remarques)':produit,calibre,quantite:q,unite:d.querySelector('.su').value})}
-  if(!lignes.length)return show($('cErr'),'Ajoutez au moins un produit.');
-  if(!dEl.value)return show($('cErr'),'Choisissez la date souhaitée.');
-  if(dEl.value<dEl.min||dEl.value>dEl.max)return show($('cErr'),'La date doit être comprise entre demain et dans 60 jours.');
-  if(new Date(dEl.value+'T12:00:00Z').getUTCDay()===0)return show($('cErr'),'Pas de préparation le dimanche : choisissez un autre jour.');
-  const mode=$('cMode').value;
-  if(mode==='livraison'&&!$('cAdr').value.trim())return show($('cErr'),'Indiquez l’adresse de livraison.');
-  $('cGo').disabled=true;
-  const {data,error}=await sb.rpc('passer_commande',{p_date:dEl.value,p_mode:mode,p_creneau:$('cCren').value,p_adresse:mode==='livraison'?$('cAdr').value.trim():'',p_notes:$('cNotes').value.trim(),p_lignes:lignes});
-  $('cGo').disabled=false;
-  if(error)return show($('cErr'),error.message.replace(/^.*?:\s*/,'')||'Erreur');
-  show($('cOk'),'Commande n° '+data+' envoyée pour le '+frDate(dEl.value)+'. Nous revenons vers vous pour la confirmer et vous donner les prix du jour.');
-  $('lines').innerHTML='';addLine();$('cNotes').value='';dEl.value=''};
+/* réduit les grandes photos de téléphone (2200 px max) avant l'envoi */
+async function prepare(file){
+  if(!file.type.startsWith('image/')||file.type==='image/webp'&&file.size<1.5e6)return file;
+  try{
+    const bmp=await createImageBitmap(file);const k=Math.min(1,2200/Math.max(bmp.width,bmp.height));
+    if(k===1&&file.size<2.5e6)return file;
+    const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);
+    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));
+    return blob?new File([blob],'feuille.jpg',{type:'image/jpeg'}):file;
+  }catch(e){return file}}
 
-/* listes */
-const STAT={en_attente:'En attente',confirmee:'Confirmée',prete:'Prête',livree:'Livrée / retirée',annulee:'Annulée'};
-async function fetchCmds(){
-  const {data:cmds,error}=await sb.from('commandes').select('*').order('date_souhaitee',{ascending:false}).limit(200);
-  if(error)throw error;
-  const ids=cmds.map(c=>c.id);let L=[];
-  if(ids.length){const r=await sb.from('commande_lignes').select('*').in('commande_id',ids);if(r.error)throw r.error;L=r.data}
-  return cmds.map(c=>({...c,lignes:L.filter(l=>l.commande_id===c.id)}))}
-const linesHtml=c=>'<ul>'+c.lignes.map(l=>'<li>'+esc(l.produit)+(l.calibre?' – '+esc(l.calibre):'')+' : <strong>'+esc(String(l.quantite).replace('.',','))+' '+esc(l.unite)+'</strong></li>').join('')+'</ul>';
-const cmdHead=(c,extra)=>'<header><h3>N° '+c.id+' · '+esc(frDate(c.date_souhaitee))+'</h3><span class="st '+esc(c.statut)+'">'+esc(STAT[c.statut]||c.statut)+'</span></header>'+
-  '<div class="mute">'+(c.mode==='livraison'?'Livraison : '+esc(c.adresse_livraison||''):'Retrait au port d’Erquy')+' · '+(c.creneau==='matin'?'matin':'après-midi')+(extra||'')+'</div>';
-async function loadMine(){const box=$('mineList');box.textContent='Chargement…';
-  try{const cmds=(await fetchCmds()).filter(c=>c.user_id===user.id);
-    box.innerHTML=cmds.length?cmds.map(c=>'<div class="cmd">'+cmdHead(c)+linesHtml(c)+(c.notes?'<p class="mute">Remarque : '+esc(c.notes)+'</p>':'')+'</div>').join(''):'<p class="mute">Aucune commande pour le moment.</p>'
-  }catch(e){box.textContent='Impossible de charger vos commandes.'}}
-async function loadAdmin(){const box=$('adminList');box.textContent='Chargement…';
-  try{const [cmds,pr]=await Promise.all([fetchCmds(),sb.from('profils').select('*')]);
-    const P=Object.fromEntries((pr.data||[]).map(p=>[p.id,p]));
-    box.innerHTML=cmds.length?cmds.map(c=>{const p=P[c.user_id]||{};
-      const who=esc((p.societe?p.societe+' – ':'')+(p.prenom||'')+' '+(p.nom||''))+' · <a href="tel:'+esc((p.telephone||'').replace(/[^\d+]/g,''))+'">'+esc(p.telephone||'')+'</a> · '+esc(p.email||'')+(p.siret?' · SIRET '+esc(p.siret):'');
-      return '<div class="cmd" data-id="'+c.id+'">'+cmdHead(c)+'<p style="margin:6px 0 0"><strong>'+who+'</strong></p>'+linesHtml(c)+(c.notes?'<p class="mute">Remarque : '+esc(c.notes)+'</p>':'')+
-       '<label style="max-width:260px;margin-top:8px">Statut<select class="stsel">'+Object.entries(STAT).map(([k,v])=>'<option value="'+k+'"'+(k===c.statut?' selected':'')+'>'+v+'</option>').join('')+'</select></label></div>'}).join(''):'<p class="mute">Aucune commande.</p>';
-    box.querySelectorAll('.stsel').forEach(s=>s.onchange=async()=>{const id=s.closest('.cmd').dataset.id;
-      const {error}=await sb.from('commandes').update({statut:s.value}).eq('id',id);
-      if(error)alert('Échec de la mise à jour');else loadAdmin()})
-  }catch(e){box.textContent='Impossible de charger les commandes.'}}
+$('fUp').onsubmit=async e=>{e.preventDefault();hideAll($('uErr'),$('uOk'));
+  const titre=$('uTitre').value.trim(),date=$('uDate').value,files=[...$('uFile').files];
+  if(!titre||!date||!files.length)return show($('uErr'),'Titre, date et fichier sont obligatoires.');
+  $('uGo').disabled=true;let n=0;
+  try{
+    for(const f0 of files){
+      const f=await prepare(f0);
+      const pdf=f.type==='application/pdf';
+      if(!pdf&&!f.type.startsWith('image/'))throw new Error('Format non accepté : '+f0.name);
+      if(f.size>10*1024*1024)throw new Error(f0.name+' dépasse 10 Mo.');
+      const ext=pdf?'pdf':f.type==='image/png'?'png':f.type==='image/webp'?'webp':'jpg';
+      const path=date+'/'+crypto.randomUUID()+'.'+ext;
+      const up=await sb.storage.from(BUCKET).upload(path,f,{contentType:f.type,upsert:false});
+      if(up.error)throw up.error;
+      const ins=await sb.from('feuilles_cours').insert({titre:files.length>1?titre+' ('+(n+1)+')':titre,date_cours:date,chemin:path,type_fichier:pdf?'pdf':'image'});
+      if(ins.error){await sb.storage.from(BUCKET).remove([path]);throw ins.error}
+      n++}
+    show($('uOk'),n+' fichier'+(n>1?'s':'')+' publié'+(n>1?'s':'')+'.');$('uFile').value='';
+  }catch(err){show($('uErr'),(err&&err.message)||'Échec de l’envoi.')}
+  $('uGo').disabled=false;loadCours()};
 
 loadUser();
 })();
