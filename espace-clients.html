@@ -117,7 +117,7 @@ textarea{min-height:90px;resize:vertical}
           <label>Nom de l'entreprise<input id="sSoc" autocomplete="organization" maxlength="120"></label>
           <label>SIRET <small>(14 chiffres)</small><input id="sSiret" inputmode="numeric" maxlength="17" placeholder="123 456 789 00012"></label>
           <label>N° de TVA <small>(facultatif)</small><input id="sTva" maxlength="20"></label>
-          <label>Activité<select id="sAct"><option value="">Choisir…</option><option>Restaurant</option><option>Hôtel</option><option>Poissonnerie</option><option>Traiteur</option><option>Grande surface</option><option>Collectivité / cantine</option><option>Grossiste</option><option>Autre</option></select></label>
+          <label>Votre activité<select id="sAct"><option value="">Choisir…</option><option>Restaurant</option><option>Restaurant à Paris</option><option>Poissonnerie</option><option>Grande surface</option><option>Autre professionnel</option></select></label>
         </div>
         <div class="g">
           <label>Prénom<input id="sPre" autocomplete="given-name" maxlength="80" required></label>
@@ -145,30 +145,13 @@ textarea{min-height:90px;resize:vertical}
     <div class="bar">
       <div><h2 style="margin:0" id="hello">Bonjour</h2><div class="mute" id="who"></div></div>
       <div class="tabs">
-        <div class="seg" role="group" aria-label="Sections"><button type="button" data-tab="cours" aria-pressed="true">Feuilles de cours</button><button type="button" data-tab="new" aria-pressed="false">Commander</button><button type="button" data-tab="mine" aria-pressed="false">Mes commandes</button><button type="button" data-tab="admin" aria-pressed="false" id="tAdmin" hidden>Gestion des commandes</button></div>
+        <div class="seg" role="group" aria-label="Sections"><button type="button" data-tab="cours" aria-pressed="true">Feuilles de cours</button><button type="button" data-tab="new" aria-pressed="false">Commander</button><button type="button" data-tab="mine" aria-pressed="false">Mes commandes</button><button type="button" data-tab="admin" aria-pressed="false" id="tAdmin" hidden>Gestion des commandes</button><button type="button" data-tab="comptes" aria-pressed="false" id="tComptes" hidden>Comptes clients</button></div>
         <button class="btn ghost sm" id="logout" type="button">Me déconnecter</button>
       </div>
     </div>
     <div id="pCours">
 
-    <div id="adminBox" class="card" hidden>
-      <h2>Déposer une feuille de cours</h2>
-      <p class="mute">Réservé à l'administrateur. Ajoutez une photo ou un PDF : tous les clients connectés le voient aussitôt. Supprimez les anciennes feuilles pour garder uniquement les cours du jour.</p>
-      <form id="fUp" novalidate>
-        <div class="g">
-          <label>Titre<input id="uTitre" maxlength="120" value="Feuille de cours" required></label>
-          <label>Date du cours<input type="date" id="uDate" required></label>
-          <label class="full">Fichier <small>(photo JPG/PNG/WebP ou PDF, 10 Mo maximum)</small><input type="file" id="uFile" accept="image/jpeg,image/png,image/webp,application/pdf" multiple required></label>
-        </div>
-        <button class="btn" type="submit" id="uGo">Publier</button>
-        <div class="msg err" id="uErr" hidden></div><div class="msg ok" id="uOk" hidden></div>
-      </form>
-    </div>
-
-    <div class="card">
-      <h2>Feuilles de cours</h2>
-      <div id="coursList"><p class="mute">Chargement…</p></div>
-    </div>
+    <div id="coursArea"><p class="mute">Chargement…</p></div>
     </div>
 <div id="pNew" class="card" hidden>
       <h2>Ma commande</h2>
@@ -191,6 +174,7 @@ textarea{min-height:90px;resize:vertical}
 
     <div id="pMine" class="card" hidden><h2>Mes commandes</h2><div id="mineList"></div></div>
     <div id="pAdmin" class="card" hidden><h2>Toutes les commandes</h2><div id="adminList"></div></div>
+    <div id="pComptes" class="card" hidden><h2>Comptes clients</h2><p class="mute">Chaque client voit uniquement la feuille de cours de sa catégorie. La catégorie est choisie à l'inscription : vérifiez-la ici et corrigez-la si besoin.</p><div id="comptesList"></div></div>
     </section>
 </main>
 
@@ -200,6 +184,8 @@ textarea{min-height:90px;resize:vertical}
 const SB_URL='https://heuvzcdgqmmluyrqiopv.supabase.co';
 const SB_KEY='sb_publishable_eP97HrRkwsXO8Wrd9R1rBw_niedYZ_h';
 const $=id=>document.getElementById(id);
+const ACT={'Restaurant':'restaurants','Restaurant à Paris':'restaurants-paris','Poissonnerie':'poissonneries','Grande surface':'grandes-surfaces'};
+const SEG={'restaurants':'Restaurants','restaurants-paris':'Restaurants à Paris','poissonneries':'Poissonneries','grandes-surfaces':'Grandes surfaces','particuliers':'Particuliers'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sb=window.supabase.createClient(SB_URL,SB_KEY);
 let user=null,profil=null,isAdmin=false,typeCompte='particulier';
@@ -245,12 +231,13 @@ $('fSign').onsubmit=async e=>{e.preventDefault();hideAll($('sErr'),$('sOk'));
     !/^\S+@\S+\.\S+$/.test(v('sMail'))?'E-mail invalide.':
     v('sAdr').length<3||!/^\d{5}$/.test(v('sCp'))||!v('sVille')?'Adresse, code postal (5 chiffres) et ville obligatoires.':
     typeCompte==='pro'&&(!v('sSoc')||!/^\d{14}$/.test(siret))?"Nom d'entreprise et SIRET (14 chiffres) obligatoires pour un compte professionnel.":
+    typeCompte==='pro'&&!$('sAct').value?'Choisissez votre activité : elle détermine la feuille de cours qui vous est proposée.':
     $('sPass').value.length<8?'Mot de passe : 8 caractères minimum.':
     $('sPass').value!==$('sPass2').value?'Les deux mots de passe ne sont pas identiques.':'';
   if(bad)return show($('sErr'),bad);
   const btn=e.submitter;btn&&(btn.disabled=true);
   const data={type_compte:typeCompte,prenom:v('sPre'),nom:v('sNom'),telephone:v('sTel'),adresse:v('sAdr'),code_postal:v('sCp'),ville:v('sVille')};
-  if(typeCompte==='pro')Object.assign(data,{societe:v('sSoc'),siret:siret,tva:v('sTva'),activite:$('sAct').value});
+  if(typeCompte==='pro')Object.assign(data,{societe:v('sSoc'),siret:siret,tva:v('sTva'),activite:$('sAct').value,segment:ACT[$('sAct').value]||''});
   const {data:r,error}=await sb.auth.signUp({email:v('sMail'),password:$('sPass').value,options:{data,emailRedirectTo:location.origin+location.pathname}});
   btn&&(btn.disabled=false);
   if(error)return show($('sErr'),errTxt(error));
@@ -269,8 +256,7 @@ async function loadUser(){
   $('vAuth').hidden=true;$('vApp').hidden=false;
   $('hello').textContent='Bonjour '+(profil?profil.prenom:'');
   $('who').textContent=profil?(profil.type_compte==='pro'?'Compte professionnel · '+(profil.societe||''):'Compte particulier')+' · '+profil.email:user.email;
-  $('adminBox').hidden=!isAdmin;
-  $('tAdmin').hidden=!isAdmin;
+  $('tAdmin').hidden=!isAdmin;$('tComptes').hidden=!isAdmin;
   if(profil&&!$('cAdr').value)$('cAdr').value=[profil.adresse,profil.code_postal+' '+profil.ville].join(', ');
   if(!$('lines').children.length)addLine();
   loadCours();
@@ -283,45 +269,57 @@ const addDays=(iso,n)=>{const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTC
 /* onglets */
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
   const t=b.dataset.tab;pressed([...document.querySelectorAll('[data-tab]')],b);
-  $('pCours').hidden=t!=='cours';$('pNew').hidden=t!=='new';$('pMine').hidden=t!=='mine';$('pAdmin').hidden=t!=='admin';
-  if(t==='mine')loadMine();if(t==='admin')loadAdmin()});
+  $('pCours').hidden=t!=='cours';$('pNew').hidden=t!=='new';$('pMine').hidden=t!=='mine';$('pAdmin').hidden=t!=='admin';$('pComptes').hidden=t!=='comptes';
+  if(t==='mine')loadMine();if(t==='admin')loadAdmin();if(t==='comptes')loadComptes()});
 
 /* feuilles de cours */
 const BUCKET='cours';
 const frDate=iso=>new Date(iso+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
 const parisToday=()=>new Intl.DateTimeFormat('fr-CA',{timeZone:'Europe/Paris'}).format(new Date());
-$('uDate').value=parisToday();
 
+const sheetHtml=(r,U,today)=>{
+  const u=U[r.chemin];
+  const body=!u?'<p class="mute">Fichier indisponible.</p>':
+    r.type_fichier==='image'?'<a href="'+esc(u)+'" target="_blank" rel="noopener"><img src="'+esc(u)+'" alt="'+esc(r.titre)+'" loading="lazy"></a>':
+    '<a class="btn sm" href="'+esc(u)+'" target="_blank" rel="noopener">Ouvrir le PDF</a>';
+  const adm=isAdmin?'<div class="row"><button class="btn ghost sm" data-ed="'+r.id+'" type="button">Modifier titre / date</button><button class="btn ghost sm" data-del="'+r.id+'" type="button">Supprimer</button></div>':'';
+  return '<article class="sheet"><header><h3>'+esc(r.titre)+'</h3><span>'+(r.date_cours===today?'<span class="today">Aujourd’hui</span> ':'')+esc(frDate(r.date_cours))+'</span></header>'+body+adm+'</article>'};
+const upForm=seg=>'<form class="fUp" data-seg="'+seg+'" novalidate><div class="g">'+
+  '<label>Titre<input class="uTitre" maxlength="120" value="Feuille de cours" required></label>'+
+  '<label>Date du cours<input type="date" class="uDate" value="'+parisToday()+'" required></label>'+
+  '<label class="full">Fichier <small>(photo JPG/PNG/WebP ou PDF, 10 Mo maximum, plusieurs possibles)</small><input type="file" class="uFile" accept="image/jpeg,image/png,image/webp,application/pdf" multiple required></label></div>'+
+  '<button class="btn" type="submit">Publier pour ce groupe</button><div class="msg err uErr" hidden></div><div class="msg ok uOk" hidden></div></form>';
+
+let coursRows=[];
 async function loadCours(){
-  const box=$('coursList');
-  const {data:rows,error}=await sb.from('feuilles_cours').select('*').order('date_cours',{ascending:false}).order('id',{ascending:false}).limit(60);
-  if(error){box.innerHTML='<p class="mute">Impossible de charger les feuilles de cours.</p>';return}
-  if(!rows.length){box.innerHTML='<p class="mute">Aucune feuille de cours déposée pour le moment.</p>';return}
-  const {data:urls}=await sb.storage.from(BUCKET).createSignedUrls(rows.map(r=>r.chemin),3600);
+  const box=$('coursArea');
+  const {data:rows,error}=await sb.from('feuilles_cours').select('*').order('date_cours',{ascending:false}).order('id',{ascending:false}).limit(200);
+  if(error){box.innerHTML='<div class="card"><p class="mute">Impossible de charger les feuilles de cours.</p></div>';return}
+  coursRows=rows;
+  const {data:urls}=rows.length?await sb.storage.from(BUCKET).createSignedUrls(rows.map(r=>r.chemin),3600):{data:[]};
   const U=Object.fromEntries((urls||[]).map(u=>[u.path,u.signedUrl]));
   const today=parisToday();
-  box.innerHTML=rows.map(r=>{
-    const u=U[r.chemin];
-    const body=!u?'<p class="mute">Fichier indisponible.</p>':
-      r.type_fichier==='image'?'<a href="'+esc(u)+'" target="_blank" rel="noopener"><img src="'+esc(u)+'" alt="'+esc(r.titre)+'" loading="lazy"></a>':
-      '<a class="btn sm" href="'+esc(u)+'" target="_blank" rel="noopener">Ouvrir le PDF</a>';
-    const adm=isAdmin?'<div class="row"><button class="btn ghost sm" data-ed="'+r.id+'" type="button">Modifier titre / date</button><button class="btn ghost sm" data-del="'+r.id+'" type="button">Supprimer</button></div>':'';
-    return '<article class="sheet"><header><h3>'+esc(r.titre)+'</h3><span>'+(r.date_cours===today?'<span class="today">Aujourd’hui</span> ':'')+esc(frDate(r.date_cours))+'</span></header>'+body+adm+'</article>'}).join('');
+  const list=seg=>{const l=rows.filter(r=>r.segment===seg);return l.length?l.map(r=>sheetHtml(r,U,today)).join(''):'<p class="mute">Aucune feuille de cours déposée pour le moment.</p>'};
   if(isAdmin){
-    box.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
-      const r=rows.find(x=>x.id==b.dataset.del);
-      if(!confirm('Supprimer « '+r.titre+' » ?'))return;
-      const d=await sb.from('feuilles_cours').delete().eq('id',r.id);
-      if(d.error)return alert('Suppression impossible.');
-      await sb.storage.from(BUCKET).remove([r.chemin]);loadCours()});
-    box.querySelectorAll('[data-ed]').forEach(b=>b.onclick=async()=>{
-      const r=rows.find(x=>x.id==b.dataset.ed);
-      const t=prompt('Nouveau titre',r.titre);if(t===null)return;
-      const d=prompt('Date du cours (AAAA-MM-JJ)',r.date_cours);if(d===null)return;
-      if(!t.trim()||!/^\d{4}-\d{2}-\d{2}$/.test(d))return alert('Titre ou date invalide.');
-      const u=await sb.from('feuilles_cours').update({titre:t.trim().slice(0,120),date_cours:d}).eq('id',r.id);
-      if(u.error)return alert('Modification impossible.');loadCours()})}
+    box.innerHTML=Object.keys(SEG).map(seg=>'<div class="card"><h2>Cours · '+esc(SEG[seg])+'</h2><p class="mute">Visible uniquement par les clients « '+esc(SEG[seg])+' ».</p>'+upForm(seg)+'<div style="margin-top:18px">'+list(seg)+'</div></div>').join('');
+  }else if(!profil||!profil.segment){
+    box.innerHTML='<div class="card"><h2>Feuilles de cours</h2><p>Aucune feuille de cours n’est encore associée à votre compte. Appelez-nous au 02 96 63 66 05 : nous vous activons la bonne catégorie.</p></div>';
+  }else{
+    box.innerHTML='<div class="card"><h2>Feuille de cours · '+esc(SEG[profil.segment])+'</h2>'+list(profil.segment)+'</div>';
+  }
 }
+$('coursArea').addEventListener('click',async e=>{
+  if(!isAdmin)return;
+  const del=e.target.closest('[data-del]'),ed=e.target.closest('[data-ed]');
+  if(del){const r=coursRows.find(x=>x.id==del.dataset.del);if(!r||!confirm('Supprimer « '+r.titre+' » ?'))return;
+    const d=await sb.from('feuilles_cours').delete().eq('id',r.id);if(d.error)return alert('Suppression impossible.');
+    await sb.storage.from(BUCKET).remove([r.chemin]);loadCours()}
+  if(ed){const r=coursRows.find(x=>x.id==ed.dataset.ed);if(!r)return;
+    const t=prompt('Nouveau titre',r.titre);if(t===null)return;
+    const d=prompt('Date du cours (AAAA-MM-JJ)',r.date_cours);if(d===null)return;
+    if(!t.trim()||!/^\d{4}-\d{2}-\d{2}$/.test(d))return alert('Titre ou date invalide.');
+    const u=await sb.from('feuilles_cours').update({titre:t.trim().slice(0,120),date_cours:d}).eq('id',r.id);
+    if(u.error)return alert('Modification impossible.');loadCours()}});
 
 /* réduit les grandes photos de téléphone (2200 px max) avant l'envoi */
 async function prepare(file){
@@ -335,26 +333,45 @@ async function prepare(file){
     return blob?new File([blob],'feuille.jpg',{type:'image/jpeg'}):file;
   }catch(e){return file}}
 
-$('fUp').onsubmit=async e=>{e.preventDefault();hideAll($('uErr'),$('uOk'));
-  const titre=$('uTitre').value.trim(),date=$('uDate').value,files=[...$('uFile').files];
-  if(!titre||!date||!files.length)return show($('uErr'),'Titre, date et fichier sont obligatoires.');
-  $('uGo').disabled=true;let n=0;
+$('coursArea').addEventListener('submit',async e=>{
+  const f=e.target.closest('.fUp');if(!f)return;e.preventDefault();
+  if(!isAdmin)return;
+  const seg=f.dataset.seg,q=c=>f.querySelector(c),err=q('.uErr'),ok=q('.uOk'),btn=q('button[type=submit]');
+  hideAll(err,ok);
+  const titre=q('.uTitre').value.trim(),date=q('.uDate').value,files=[...q('.uFile').files];
+  if(!titre||!date||!files.length)return show(err,'Titre, date et fichier sont obligatoires.');
+  btn.disabled=true;let n=0,fail='';
   try{
     for(const f0 of files){
-      const f=await prepare(f0);
-      const pdf=f.type==='application/pdf';
-      if(!pdf&&!f.type.startsWith('image/'))throw new Error('Format non accepté : '+f0.name);
-      if(f.size>10*1024*1024)throw new Error(f0.name+' dépasse 10 Mo.');
-      const ext=pdf?'pdf':f.type==='image/png'?'png':f.type==='image/webp'?'webp':'jpg';
-      const path=date+'/'+crypto.randomUUID()+'.'+ext;
-      const up=await sb.storage.from(BUCKET).upload(path,f,{contentType:f.type,upsert:false});
+      const file=await prepare(f0);
+      const pdf=file.type==='application/pdf';
+      if(!pdf&&!file.type.startsWith('image/'))throw new Error('Format non accepté : '+f0.name);
+      if(file.size>10*1024*1024)throw new Error(f0.name+' dépasse 10 Mo.');
+      const ext=pdf?'pdf':file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+      const path=seg+'/'+date+'/'+crypto.randomUUID()+'.'+ext;
+      const up=await sb.storage.from(BUCKET).upload(path,file,{contentType:file.type,upsert:false});
       if(up.error)throw up.error;
-      const ins=await sb.from('feuilles_cours').insert({titre:files.length>1?titre+' ('+(n+1)+')':titre,date_cours:date,chemin:path,type_fichier:pdf?'pdf':'image'});
+      const ins=await sb.from('feuilles_cours').insert({segment:seg,titre:files.length>1?titre+' ('+(n+1)+')':titre,date_cours:date,chemin:path,type_fichier:pdf?'pdf':'image'});
       if(ins.error){await sb.storage.from(BUCKET).remove([path]);throw ins.error}
       n++}
-    show($('uOk'),n+' fichier'+(n>1?'s':'')+' publié'+(n>1?'s':'')+'.');$('uFile').value='';
-  }catch(err){show($('uErr'),(err&&err.message)||'Échec de l’envoi.')}
-  $('uGo').disabled=false;loadCours()};
+  }catch(x){fail=(x&&x.message)||'Échec de l’envoi.'}
+  btn.disabled=false;
+  await loadCours();
+  if(fail){const nf=$('coursArea').querySelector('.fUp[data-seg="'+seg+'"] .uErr');nf&&show(nf,(n?n+' fichier(s) publié(s). ':'')+fail)}
+  else{const nf=$('coursArea').querySelector('.fUp[data-seg="'+seg+'"] .uOk');nf&&show(nf,n+' fichier'+(n>1?'s':'')+' publié'+(n>1?'s':'')+'.')}
+});
+
+/* comptes clients (admin) */
+async function loadComptes(){
+  const box=$('comptesList');box.textContent='Chargement…';
+  const {data,error}=await sb.from('profils').select('*').order('cree_le',{ascending:false});
+  if(error){box.textContent='Impossible de charger les comptes.';return}
+  box.innerHTML=data.map(p=>'<div class="cmd"><header><h3>'+esc((p.societe?p.societe+' – ':'')+p.prenom+' '+p.nom)+'</h3><span class="st">'+(p.type_compte==='pro'?'Professionnel':'Particulier')+'</span></header>'+
+    '<div class="mute">'+esc(p.email)+' · '+esc(p.telephone)+(p.activite?' · '+esc(p.activite):'')+(p.siret?' · SIRET '+esc(p.siret):'')+' · '+esc(p.code_postal)+' '+esc(p.ville)+'</div>'+
+    '<label style="max-width:300px;margin-top:8px">Feuille de cours<select data-seg-user="'+esc(p.id)+'"><option value="">— Aucune —</option>'+Object.entries(SEG).map(([k,v])=>'<option value="'+k+'"'+(k===p.segment?' selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label></div>').join('')||'<p class="mute">Aucun compte.</p>';
+  box.querySelectorAll('[data-seg-user]').forEach(sel=>sel.onchange=async()=>{
+    const r=await sb.from('profils').update({segment:sel.value||null}).eq('id',sel.dataset.segUser);
+    if(r.error){alert('Modification impossible.');loadComptes()}})}
 
 /* formulaire de commande */
 const dEl=$('cDate');dEl.min=addDays(parisToday(),1);dEl.max=addDays(parisToday(),60);
