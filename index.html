@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les Filets d'Erquy</title>
+<link rel="icon" href="logo.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion : la vitrine d'un mareyeur du port, nette comme la livrée des camions
+   IDEA la livrée de l'entreprise : grand bleu marine, vagues blanches du logo, phare sur les rochers
+   PICTURE la photo des Saint-Jacques en grand à côté d'un panneau marine à vagues ; vraies photos produits sur fond blanc
+   COLOUR blanc, bleu marine du logo, bleu vague, rouge du phare en touche rare
+   TYPE Montserrat 800 (lettrage des camions) + Inter
+   LAYOUT panneau marine à gauche, photo à droite jusqu'au bord ; téléphone : photo puis panneau */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#061a2c);--ink:light-dark(#0a2540,#e8f0f7);--navy:#0a2a4a;--navy2:#123c66;--wave:#3f7bb5;--tint:light-dark(#eef4f9,#0b2338);--line:light-dark(#d5e2ee,#1b3a57);--mute:light-dark(#4d6680,#a6bbcf);--card:light-dark(#ffffff,#0a2236);--red:#d43a2f}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:Montserrat,"Arial Black",sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,4vw,46px);font-weight:800}
+h3{font-size:20px;font-weight:700}
+p{margin:0 0 12px}
+.band{padding-block:clamp(40px,6vw,88px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{font-size:17px;color:var(--mute);max-width:62ch}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px 24px;margin-bottom:28px}
+.head p{margin:10px 0 0}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(5vw,16px)}
+nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px}
+.logo{display:flex;align-items:center;gap:10px;font:800 18px/1 Montserrat,sans-serif;text-decoration:none;margin-right:auto;color:var(--ink)}
+.logo img{width:46px;height:46px}
+nav ul{display:flex;flex-wrap:wrap;gap:2px 20px;list-style:none;margin:0;padding:0}
+nav ul a{text-decoration:none;font-weight:500;padding:10px 0;display:inline-block}
+nav ul a:hover{color:var(--wave)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;border:0;background:#fff;color:var(--navy);font:700 15px Montserrat,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#dfeaf5}
+.btn.line{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
+.btn.line:hover{background:rgba(255,255,255,.1)}
+.btn.navy{background:var(--navy);color:#fff}
+.btn.navy:hover{background:var(--navy2)}
+:focus-visible{outline:3px solid var(--wave);outline-offset:2px}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);background:var(--navy);color:#fff;min-height:min(78svh,700px)}
+.panel{position:relative;overflow:hidden;padding:clamp(32px,5vw,72px) max(5vw,16px) 170px;display:flex;flex-direction:column;justify-content:center}
+.panel>*{position:relative;z-index:1}
+.panel .big{width:112px;height:112px;margin-bottom:22px}
+.hero h1{font-size:clamp(40px,5.4vw,68px);font-weight:800;max-width:10ch}
+.hero p{font-size:18px;color:#cfe0f0;max-width:36ch;margin:16px 0 26px}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.sea{position:absolute;left:0;right:0;bottom:0;height:150px;z-index:0}
+.photo{position:relative;background:#c9673f}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo figcaption{position:absolute;left:16px;bottom:16px;background:rgba(10,42,74,.85);color:#fff;font-size:14px;padding:6px 12px;border-radius:999px}
+.facts{background:var(--tint)}
+.facts .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:24px 36px}
+.facts b{display:block;font:800 19px/1.25 Montserrat,sans-serif;margin-bottom:4px}
+.facts span{color:var(--mute)}
+.facts svg{width:40px;height:40px;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.pic{aspect-ratio:4/3;background:#fff;position:relative;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.pic img.fit{object-fit:contain;padding:6%}
+.card:hover .pic img{transform:scale(1.04)}
+.tag{position:absolute;left:12px;top:12px;background:var(--navy);color:#fff;font:600 13px Inter,sans-serif;padding:4px 11px;border-radius:999px}
+.card .bd{padding:18px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:1;border-top:1px solid var(--line)}
+.card p{color:var(--mute);margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.meta span{font-size:13px;background:var(--tint);padding:3px 10px;border-radius:999px;white-space:nowrap}
+.bzm{display:inline-block;font:700 11px/1 Inter,sans-serif;background:var(--wave);color:#fff;padding:3px 6px;border-radius:4px;vertical-align:3px;margin-left:6px}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:-6px 0 34px}
+.jump .chip{display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.jump .chip b{background:var(--tint);border-radius:999px;padding:0 8px;font-size:13px}
+.jump .chip:hover{border-color:var(--navy)}
+.shelf{margin-bottom:clamp(36px,5vw,60px);scroll-margin-top:80px}
+.shead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;border-bottom:3px solid var(--navy);padding-bottom:12px;margin-bottom:20px}
+:root[data-theme=dark] .shead{border-color:var(--wave)}
+.shead h3{font-size:clamp(22px,2.6vw,30px);font-weight:800}
+.shead p{margin:0;color:var(--mute);flex:1;min-width:14em}
+.shead span{font:700 14px Montserrat,sans-serif;color:var(--wave);white-space:nowrap}
+.shelf .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:18px}
+.shelf .card .bd{padding:14px 16px 16px}
+.shelf h3{font-size:18px}
+.ph{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:6px;background:linear-gradient(160deg,#123c66,#0a2a4a);color:#fff;text-align:center;padding:12px}
+.ph svg{width:46%;max-width:130px}
+.ph span{font:800 18px/1.15 Montserrat,sans-serif}
+.wts{display:grid;gap:8px;margin-top:auto;padding-top:8px;border-top:1px dashed var(--line)}
+.wt b{display:block;font-size:12px;font-weight:600;color:var(--mute);margin-bottom:3px}
+.wt span{display:flex;flex-wrap:wrap;gap:4px}
+.wt em{font-style:normal;font-size:13px;background:var(--tint);padding:2px 9px;border-radius:999px;white-space:nowrap}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+.house{background:var(--navy);color:#fff;position:relative;overflow:hidden}
+.house .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center;position:relative;z-index:1}
+.house img{width:100%;border-radius:18px;aspect-ratio:3/2;object-fit:cover}
+.house .lead{color:#cfe0f0}
+.steps{display:grid;gap:14px;margin-top:22px}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start}
+.step i{width:44px;height:44px;border-radius:50%;background:#fff;color:var(--navy);display:grid;place-items:center;font:800 18px Montserrat,sans-serif;font-style:normal}
+.step b{display:block;font-family:Montserrat,sans-serif;font-size:17px}
+.step span{color:#cfe0f0}
+.srch{display:grid;gap:6px;font-weight:600;font-size:15px;min-width:min(100%,340px)}
+input,select,textarea{font:16px Inter,sans-serif;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:46px;width:100%}
+textarea{min-height:110px;resize:vertical}
+.cats{columns:3 270px;column-gap:24px}
+.cat{break-inside:avoid;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:24px}
+.cat h3{font-size:18px;margin-bottom:8px;padding-bottom:10px;border-bottom:3px solid var(--navy)}
+:root[data-theme=dark] .cat h3{border-color:var(--wave)}
+.cat ul{list-style:none;margin:0;padding:0}
+.cat li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.cat li:first-child{border-top:0}
+.nm{font-weight:500}
+.cal{display:flex;flex-wrap:wrap;gap:4px}
+.cal em{font-style:normal;font-size:13px;background:var(--tint);border-radius:5px;padding:1px 7px;white-space:nowrap}
+.cat li small{flex-basis:100%;line-height:1.35;color:var(--mute);font-size:13px}
+.gamme{background:var(--tint)}
+.pros .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,4vw,60px);align-items:start}
+.who{display:grid;gap:10px;margin-top:22px}
+.who div{border-left:4px solid var(--navy);padding:4px 0 4px 14px}
+:root[data-theme=dark] .who div{border-color:var(--wave)}
+.who b{display:block;font-family:Montserrat,sans-serif}
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px;margin-top:24px}
+.team div{background:var(--navy);color:#fff;border-radius:14px;padding:14px 16px}
+.team b{display:block;font:800 18px/1.2 Montserrat,sans-serif}
+form{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,30px);display:grid;gap:14px}
+label{display:grid;gap:6px;font-weight:600;font-size:15px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
+.out{display:none;background:var(--tint);border-radius:12px;padding:14px 16px}
+.out.show{display:block}
+.out pre{white-space:pre-wrap;font:14px/1.5 Inter,sans-serif;margin:8px 0 12px}
+footer{background:var(--navy);color:#cfe0f0;position:relative;overflow:hidden;padding-bottom:150px}
+footer .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:26px;position:relative;z-index:1}
+footer h3{color:#fff;font-size:17px;margin-bottom:8px}
+footer p{margin:0 0 6px}
+.nowrap{white-space:nowrap}
+@media(max-width:860px){
+.hero{grid-template-columns:minmax(0,1fr)}
+.photo{order:-1;height:300px}
+.house .wrap,.pros .wrap{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){
+nav ul{gap:0 14px;font-size:15px}
+.panel{padding-bottom:140px}
+.panel .big{width:84px;height:84px}
+}
+@media(prefers-reduced-motion:no-preference){.drift{animation:drift 7s ease-in-out infinite alternate}}
+@keyframes drift{to{transform:translateX(-40px)}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="sea" viewBox="0 0 1200 150" preserveAspectRatio="xMidYMax slice">
+      <path d="M0 150V96q30-24 70-14t60 4q24-36 52-30t40 22q30-10 56 6V150Z" fill="#071f38"/>
+      <g transform="translate(150 0)">
+        <path d="M-6 96 L6 96 L4 44 L-4 44Z" fill="#fff"/>
+        <path d="M-5.2 82 h10.4 v8 h-10.4z M-4.6 64 h9.2 v8 h-9.2z M-4.2 48 h8.4 v6 h-8.4z" fill="#d43a2f"/>
+        <path d="M-7 44 h14 v-10 h-14z" fill="#fff"/><path d="M-5 34 L0 26 L5 34Z" fill="#d43a2f"/>
+        <rect x="-4" y="36" width="8" height="6" fill="#ffd66b"/>
+      </g>
+      <g class="drift" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round">
+        <path d="M-40 112 q25 -14 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0"/>
+        <path d="M-40 128 q25 -14 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0" opacity=".75"/>
+        <path d="M-40 144 q25 -14 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0" opacity=".5"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<nav aria-label="Navigation principale">
+  <div class="wrap">
+    <a class="logo" href="#accueil"><img src="logo.png" alt="">Les Filets d'Erquy</a>
+    <ul>
+      <li><a href="#produits">Produits</a></li>
+      <li><a href="#maison">La maison</a></li>
+      <li><a href="#gamme">La gamme</a></li>
+      <li><a href="#pros">Professionnels</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="accueil">
+  <div class="panel">
+    <img class="big" src="logo.png" alt="Logo Les Filets d'Erquy">
+    <h1>Les Filets d'Erquy</h1>
+    <p>Mareyeur au port de pêche d'Erquy. Poissons, coquillages et crustacés de Bretagne, filets faits main dans notre atelier.</p>
+    <div class="cta"><a class="btn" href="#produits">Nos produits</a><a class="btn line" href="#pros">Espace professionnels</a></div>
+    <svg class="sea" aria-hidden="true"><use href="#sea"/></svg>
+  </div>
+  <figure class="photo" style="margin:0">
+    <img src="img/saint-jacques.jpg" alt="Coquilles Saint-Jacques fraîches">
+    <figcaption>Coquilles Saint-Jacques</figcaption>
+  </figure>
+</header>
+
+<section class="facts band" aria-label="En bref">
+  <div class="wrap">
+    <div><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#0a2a4a"/><path d="M8 24q3-3 6 0t6 0 6 0 6 0M8 29q3-3 6 0t6 0 6 0 6 0" stroke="#fff" stroke-width="2" fill="none"/><path d="M12 18c3-5 11-6 15 0-4 6-12 5-15 0z" fill="#fff"/></svg><b>Port de pêche d'Erquy</b><span>Poisson débarqué à Erquy et Saint-Quay-Portrieux</span></div>
+    <div><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#0a2a4a"/><path d="M9 22c5-8 18-9 23 0-5 7-18 7-23 0z" fill="#fff"/><path d="M14 30h14" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg><b>Filets faits main</b><span>Merlu, lieu jaune, bar, tacaud, dorade grise levés dans notre atelier</span></div>
+    <div><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#3f7bb5"/><path d="M12 21l6 6 11-13" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Label Breizh Mer</b><span>Origine bretonne prouvée sur les références marquées BZM</span></div>
+    <div><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#0a2a4a"/><path d="M10 14h7v14h-7z" fill="#3f7bb5"/><path d="M17 14h6v14h-6z" fill="#fff"/><path d="M23 14h7v14h-7z" fill="#d43a2f"/></svg><b>Pavillon France</b><span>La marque des produits de la pêche française</span></div>
+  </div>
+</section>
+
+<section class="band" id="produits">
+  <div class="wrap">
+    <div class="head">
+      <div><h2>Nos produits</h2><p class="lead">Classés par famille, du poisson de ligne aux Saint-Jacques d'Erquy.</p></div>
+    </div>
+    <div class="jump" id="jump"></div>
+    <div id="shelves"></div>
+  </div>
+</section>
+
+<section class="band house" id="maison">
+  <div class="wrap">
+    <img src="img/atelier.jpg" alt="Les locaux et les camions des Filets d'Erquy au port de pêche">
+    <div>
+      <h2>Au cœur du port de pêche d'Erquy</h2>
+      <p class="lead" style="margin-top:14px">Nos locaux sont sur le port. Le poisson y arrive, il est préparé dans notre atelier puis part dans nos camions frigorifiques.</p>
+      <div class="steps">
+        <div class="step"><i>1</i><div><b>La pêche bretonne</b><span>Poissons, coquillages et céphalopodes d'Erquy et de Saint-Quay, complétés par des partenaires sélectionnés.</span></div></div>
+        <div class="step"><i>2</i><div><b>Notre atelier</b><span>Filets faits main, avec ou sans peau, sans arêtes, calibrés de 50 g à plus de 800 g.</span></div></div>
+        <div class="step"><i>3</i><div><b>Votre commande</b><span>Cours mis à jour chaque jour. Commande avant 11 h pour la plupart des produits.</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band gamme" id="gamme">
+  <div class="wrap">
+    <div class="head">
+      <div><h2>Toute la gamme</h2><p class="lead"><b id="nref">169</b> références classées par thème, avec leurs calibres. <span class="bzm" style="margin-left:0">BZM</span> = label Breizh Mer.</p></div>
+      <label for="q" class="srch">Rechercher un produit<input id="q" type="search" placeholder="Ex. merlu, huîtres, 300/500…" autocomplete="off"></label>
+    </div>
+    <div class="cats" id="cats"></div>
+    <p class="note">Gamme établie d'après les cours des 2 et 3 décembre 2026. Disponibilités selon arrivage ; les prix sont communiqués chaque jour sur notre cours.</p>
+  </div>
+</section>
+
+<section class="band pros" id="pros">
+  <div class="wrap">
+    <div>
+      <h2>Restaurateurs, hôteliers, poissonniers</h2>
+      <p class="lead" style="margin-top:14px">Recevez notre cours du jour et passez commande directement auprès de l'équipe.</p>
+      <div class="who">
+        <div><b>Restaurants</b>Filets faits main, dos, noix de Saint-Jacques BZH, poissons nobles.</div>
+        <div><b>Hôtels</b>Crustacés, huîtres, coquillages et poissons pour vos cartes et événements.</div>
+        <div><b>Poissonneries</b>Poisson entier par calibre, coquillages, saurisserie et céphalopodes.</div>
+      </div>
+      <div class="team">
+        <div><b>Géraldine</b><span class="nowrap">06 80 16 97 62</span></div>
+        <div><b>Ronan</b><span class="nowrap">07 88 30 82 41</span></div>
+        <div><b>Dimitri</b><span class="nowrap">06 08 74 95 53</span></div>
+      </div>
+    </div>
+    <form id="contact" novalidate>
+      <h3>Demander le cours du jour</h3>
+      <div class="two">
+        <label for="f-nom">Nom<input id="f-nom" name="nom" autocomplete="name" required></label>
+        <label for="f-etab">Établissement<input id="f-etab" name="etab" autocomplete="organization"></label>
+      </div>
+      <div class="two">
+        <label for="f-type">Vous êtes
+          <select id="f-type" name="type"><option>Restaurant</option><option>Hôtel</option><option>Poissonnerie</option><option>Particulier</option><option>Autre</option></select>
+        </label>
+        <label for="f-tel">Téléphone<input id="f-tel" name="tel" type="tel" autocomplete="tel"></label>
+      </div>
+      <label for="f-msg">Votre demande<textarea id="f-msg" name="msg" placeholder="Ex. 1 colis de noix de Saint-Jacques BZH et 5 kg de filets de merlu pour vendredi"></textarea></label>
+      <button class="btn navy" type="submit">Préparer ma demande</button>
+      <p id="err" role="alert" style="color:#c0392b;margin:0;display:none">Indiquez au moins votre nom et votre demande.</p>
+      <div class="out" id="out" aria-live="polite">
+        <b>Votre demande est prête.</b> Copiez-la et envoyez-la à erquy@filetsderquy.fr ou par SMS à l'équipe :
+        <pre id="msg"></pre>
+        <button class="btn navy" type="button" id="copy">Copier le message</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <div><img src="logo.png" width="76" height="76" alt="Logo Les Filets d'Erquy" style="margin-bottom:12px"><h3>Les Filets d'Erquy</h3><p>Port de pêche</p><p>22430 Erquy</p></div>
+    <div><h3>Nous joindre</h3><p class="nowrap">02 96 63 66 05</p><p><a href="mailto:erquy@filetsderquy.fr">erquy@filetsderquy.fr</a></p></div>
+    <div><h3>L'équipe</h3><p>Géraldine <span class="nowrap">06 80 16 97 62</span></p><p>Ronan <span class="nowrap">07 88 30 82 41</span></p><p>Dimitri <span class="nowrap">06 08 74 95 53</span></p></div>
+    <div><h3>Labels</h3><p>Breizh Mer (BZM) : produits de la mer bretons, sur les références marquées BZM.</p><p>Pavillon France</p></div>
+  </div>
+  <svg class="sea" aria-hidden="true"><use href="#sea"/></svg>
+</footer>
+
+<script>
+{
+const K=[
+ ['Poisson','Débarqués à Erquy et Saint-Quay, entiers ou en filets faits main.'],
+ ['Raies et écorchés','Prêts à cuisiner.'],
+ ['Céphalopodes','Encornets, seiches et poulpes.'],
+ ['Saumon et thon','Saumon d\'Écosse Label Rouge et thon albacore.'],
+ ['Crustacés','Vivants, cuits ou glacés.'],
+ ['Coquillages','Huîtres, praires et coquillages de Bretagne.'],
+ ['Saint-Jacques','La spécialité d\'Erquy.']
+];
+const P=[
+ ['Poisson','Bar','bar',1,1,'Bar de ligne et bar de nos côtes, entier ou en filets levés à la main.',[['Bar de ligne',['0,5/1 (Erquy)','1/2 (Lorient)']],['Entier',['5/800','800/1','1/1,5','1,5/2','2/3']],['Filet',['100/200','200/300','+300 g']]]],
+ ['Poisson','Sole','sole',1,0,'Sole d\'Erquy et Saint-Quay.',[['Entière',['300/400','400/500']]]],
+ ['Poisson','Saint-Pierre','saint-pierre',0,1,'Le poisson des grandes tables.',[['Entier',['300/500','1/1,5','1,5/2']]]],
+ ['Poisson','Turbot','turbot',0,0,'Chair épaisse et nacrée.',[['',['Selon arrivage']]]],
+ ['Poisson','Lieu jaune','lieu-jaune',0,1,'Erquy, Saint-Quay et Lorient.',[['Entier',['VAT 3/5','VAT 5+','VDK 4/+']],['Filet',['800+']]]],
+ ['Poisson','Cabillaud','cabillaud',0,0,'Cabillaud de ligne, entier, en filets et en dos.',[['Entier ligne',['VAT 4/7','VDK 4/6']],['Filet',['100/200','200/400','800+']],['Dos',['200/400','400/800']]]],
+ ['Poisson','Merlu','merlu',1,1,'Entier ou en filets faits main.',[['Entier',['1,2/1,8','1,8/2,5']],['Filet avec peau',['200/400','400/800','Sans arêtes']],['Filet pelé',['2/400','4/800','Sans arêtes']]]],
+ ['Poisson','Rouget barbet','rouget',0,1,'Rouget barbet gratté.',[['Gratté',['200/300','300/500','+500 g']]]],
+ ['Poisson','Dorade royale','dorade-royale',0,1,'Dorade royale de nos côtes.',[['Entière',['2/3']],['Filet',['200+']]]],
+ ['Poisson','Dorade grise','dorade-grise',0,1,'Le griset de nos côtes.',[['Entière',['3/500','5/800','800/1,2']],['Filet',['50/80','80/+','150/+']]]],
+ ['Poisson','Maigre','maigre',0,0,'Débarqué à Lorient.',[['Entier',['2/5']]]],
+ ['Poisson','Maquereau','maquereau',1,0,'Maquereau extra de Saint-Quay, frais ou fumé.',[['Extra',['100/200','200/400']],['Fumé',['Poivre 2 kg','Provençale 2 kg']]]],
+ ['Poisson','Congre','congre',0,1,'Congre d\'Erquy et Saint-Quay.',[['Entier',['VAT 3/5']],['Filet',['Avec peau','Pelé']]]],
+ ['Poisson','Églefin','eglefin',1,0,'Filets et dos d\'églefin.',[['Filet sans flanc',['50/100','100/200']],['Filet sans arêtes',['T3 -50 g','T2 +50 g']],['Dos',['200/400']]]],
+ ['Poisson','Grondin rouge','grondin',1,1,'Filet levé à la main.',[['Filet avec peau',['Sans flanc']]]],
+ ['Poisson','Tacaud','tacaud',0,1,'Filets faits main.',[['Filet',['60+','100+']],['Filet sans arêtes',['T1','T2']]]],
+ ['Raies et écorchés','Aile de raie','raie',1,1,'Aile de raie pelée.',[['Pelée',['2/500','2 faces 2/500']]]],
+ ['Raies et écorchés','Saumonette','saumonette',0,0,'Émissole pelée, sans arêtes.',[['',['Pelée']]]],
+ ['Céphalopodes','Poulpe de roche','poulpe',0,1,'Poulpe côtier d\'Erquy et Saint-Quay.',[['Entier',['2/3']]]],
+ ['Céphalopodes','Anneaux d\'encornet','encornet',1,0,'Encornet géant en saumure, commande avant 11 h.',[['Saumure',['Colis 5 kg']],['Aussi',['Lamelles','Tentacules']]]],
+ ['Céphalopodes','Blanc de seiche','seiche',1,0,'Seiche entière ou en blanc.',[['Blanc',['Frais','Décongelé']],['Seiche entière',['100/300','300/500']]]],
+ ['Saumon et thon','Saumon d\'Écosse','saumon',1,0,'Saumon d\'Écosse, dont Label Rouge.',[['Pavé sans arêtes',['100/200 g']],['Filet trim D',['1,4/1,8','1,8/2,2']],['Entier Label Rouge',['3/4','4/5']]]],
+ ['Saumon et thon','Longe de thon albacore','thon',0,0,'Longe Fish Up, saumurée, commande avant 12 h.',[['',['Longe']]]],
+ ['Crustacés','Homard bleu','homard',1,0,'Homard européen vivant.',[['',['400/600','Épatté']]]],
+ ['Crustacés','Langouste royale','langouste',1,0,'Langouste royale vivante.',[['',['0,7/1','1/1,3','1,3/1,7']]]],
+ ['Crustacés','Araignée de mer','araignee',0,0,'Chair fine et sucrée.',[['',['Selon arrivage']]]],
+ ['Crustacés','Crevettes','crevettes',1,0,'Crues ou cuites, commande avant 11 h.',[['Madagascar Label Rouge',['10/20','20/30','30/40','40/60','60/80']],['Madagascar sauvage',['40/60']],['Inde',['10/20','20/30','30/40']],['Équateur',['20/30','30/40','30/50','40/60','60/80']],['Crevette grise cuite',['Grosse']],['Langoustine glacée',['10/15','15/20','20/30']]]],
+ ['Coquillages','Huîtres creuses','huitres',0,1,'Fresnaye (BZM) sur commande avant 11 h 30.',[['Fresnaye',['N°2','N°3']],['Île-Tudy',['N°2','N°3']]]],
+ ['Coquillages','Praires','praires',1,0,'Praires d\'Erquy et de Saint-Quay.',[['',['Au kilo']]]],
+ ['Coquillages','Bulots','bulots',0,0,'Vivants ou cuits.',[['Vivants',['Colis 3 kg']],['Cuits',['Colis 2 kg','Colis 3 kg']]]],
+ ['Coquillages','Bigorneaux','bigorneaux',0,0,'Bigorneaux de nos côtes.',[['',['Gros','Jumbo']]]],
+ ['Coquillages','Palourdes','palourdes',1,0,'Palourde grise grosse, commande avant 12 h.',[['',['Colis 3 kg']]]],
+ ['Coquillages','Couteaux','couteaux',1,0,'À griller ou à farcir.',[['',['Au kilo']]]],
+ ['Coquillages','Coques','coques',1,0,'Coques moyennes.',[['',['Moyennes']]]],
+ ['Coquillages','Vernis','vernis',1,0,'Commande avant 12 h.',[['',['Colis 3 kg']]]],
+ ['Coquillages','Vénus','venus',1,0,'Commande avant 12 h.',[['',['Colis 3 kg']]]],
+ ['Saint-Jacques','Coquilles Saint-Jacques','saint-jacques',0,0,'Coquille blanche au cours du jour.',[['Coquille blanche',['Courante','Grosse (précommande vendredi)']]]],
+ ['Saint-Jacques','Noix de Saint-Jacques','noix',1,0,'Noix BZH sur précommande.',[['Colis BZH',['5 × 0,4 kg','15 × 0,4 kg','25 × 0,4 kg','2 × 1 kg','6 × 1 kg','10 × 1 kg']],['Décongelées',['Sur précommande']]]]
+].map(([c,n,img,fit,b,d,f])=>({c,n,img,fit,b,d,f}));
+const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const slug=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const ph=n=>`<div class="ph"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M30 36c10-14 40-16 56 0-16 15-46 14-56 0z" fill="#fff"/><path d="M86 36l14-10v20z" fill="#fff"/><circle cx="42" cy="33" r="3" fill="#0a2a4a"/><path d="M14 56q8-7 16 0t16 0 16 0 16 0 16 0 16 0M14 66q8-7 16 0t16 0 16 0 16 0 16 0 16 0" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/></svg><span>${esc(n)}</span></div>`;
+const card=p=>`<article class="card"><div class="pic">${p.img?`<img src="img/${p.img}.jpg" alt="${esc(p.n)}" loading="lazy"${p.fit?' class="fit"':''}${p.img==='congre'?' style="object-position:100% 100%"':''}>`:ph(p.n)}</div><div class="bd"><h3>${esc(p.n)}${p.b?'<span class="bzm">BZM</span>':''}</h3><p>${esc(p.d)}</p><div class="wts">${p.f.map(([l,c])=>`<div class="wt">${l?`<b>${esc(l)}</b>`:''}<span>${c.map(x=>`<em>${esc(x)}</em>`).join('')}</span></div>`).join('')}</div></div></article>`;
+document.getElementById('jump').innerHTML=K.map(([t])=>`<a class="chip" href="#c-${slug(t)}">${esc(t)}<b>${P.filter(p=>p.c===t).length}</b></a>`).join('');
+document.getElementById('shelves').innerHTML=K.map(([t,s])=>{const it=P.filter(p=>p.c===t);return `<section class="shelf" id="c-${slug(t)}"><div class="shead"><h3>${esc(t)}</h3><p>${esc(s)}</p><span>${it.length} produit${it.length>1?'s':''}</span></div><div class="grid">${it.map(card).join('')}</div></section>`}).join('');
+const G=[
+ ['Filets faits main dans notre atelier',[
+  ['Filet de cabillaud',['800+']],
+  ['Filet de congre avec peau',[],'Erquy / Saint-Quay',1],
+  ['Filet de congre pelé',[],'Erquy / Saint-Quay',1],
+  ['Filet de dorade grise',['50/80','80/+','150/+'],'Erquy / Saint-Quay',1],
+  ['Filet d\'églefin sans flanc',['50/100','100/200'],'Import'],
+  ['Filet d\'églefin S/F sans arêtes',['T3 -50 g','T2 +50 g'],'Import'],
+  ['Filet de grondin rouge avec peau, sans flanc',[],'Erquy / Saint-Quay',1],
+  ['Filet de lieu jaune S/F',['800+'],'Erquy / Saint-Quay / Lorient',1],
+  ['Filet de merlu avec peau S/F',['200/400','400/800'],'Erquy / Saint-Quay',1],
+  ['Filet de merlu pelé S/F',['2/400','4/800'],'Erquy / Saint-Quay',1],
+  ['Filet de merlu sans arêtes S/F',['Avec peau','Pelé'],'',1],
+  ['Filet de tacaud S/F',['60+','100+'],'Erquy / Saint-Quay',1],
+  ['Filet de tacaud S/F sans arêtes',['T1','T2'],'Erquy / Saint-Quay',1],
+  ['Filet de lieu noir S/F sans arêtes',[],'Import'],
+  ['Filet de julienne sans flanc',['500/1']],
+  ['Filet de merlan sans flanc',['50/100'],'Erquy / Saint-Quay / Roscoff',1]]],
+ ['Filets et dos de nos partenaires',[
+  ['Filet de cabillaud',['100/200','200/400'],'Colis 5 kg, commande avant 10 h 30'],
+  ['Dos de cabillaud',['200/400','400/800'],'Colis 3 kg'],
+  ['Dos d\'églefin',['200/400'],'Colis 3 kg']]],
+ ['Filets nobles',[
+  ['Filet de bar',['100/200','200/300','+300 g'],'Erquy / Saint-Quay',1],
+  ['Filet de dorade royale',['200+'],'',1]]],
+ ['Lotte',[
+  ['Queue de lotte',['1/2','2/3'],'Erquy / Saint-Quay',1],
+  ['Joues de lotte',[],'',1]]],
+ ['Poissons nobles',[
+  ['Bar de ligne',['0,5/1','1/2'],'Erquy / Lorient'],
+  ['Bar',['5/800','800/1','1/1,5','1,5/2','2/3'],'Erquy / Saint-Quay',1],
+  ['Dorade royale',['2/3'],'Erquy / Saint-Quay',1],
+  ['Maigre',['2/5'],'Lorient'],
+  ['Rouget barbet gratté',['200/300','300/500','+500 g'],'Erquy / Saint-Quay',1],
+  ['Sole',['300/400','400/500'],'Erquy / Saint-Quay'],
+  ['Saint-Pierre',['300/500','1/1,5','1,5/2'],'Erquy / Saint-Quay',1]]],
+ ['Gros poissons',[
+  ['Cabillaud VAT de ligne',['4/7']],
+  ['Cabillaud VDK de ligne',['4/6']],
+  ['Congre VAT',['3/5'],'Erquy / Saint-Quay',1],
+  ['Lieu jaune VAT',['3/5','5+'],'Erquy / Saint-Quay / Lorient',1],
+  ['Lieu jaune VDK',['4/+']],
+  ['Merlu',['1,2/1,8','1,8/2,5'],'Erquy / Saint-Quay / Lorient',1]]],
+ ['Petits poissons et PAC',[
+  ['Dorade grise (griset)',['3/500','5/800','800/1,2'],'Erquy / Saint-Quay',1],
+  ['Maquereaux extra',['100/200','200/400'],'Saint-Quay'],
+  ['Têtes et arêtes',[],'Pour fumets et soupes']]],
+ ['Raies et écorchés',[
+  ['Aile de raie pelée',['2/500'],'Erquy / Saint-Quay',1],
+  ['Aile de raie pelée 2 faces',['2/500'],'Erquy / Saint-Quay',1],
+  ['Saumonette (émissole) pelée']]],
+ ['Céphalopodes',[
+  ['Encornet',['200/300','300/500'],'À commander avant 12 h',1],
+  ['Encornet',['500/1']],
+  ['Encornet extra',['200/300'],'Erquy / Saint-Quay'],
+  ['Encornet géant : anneaux, lamelles, tentacules',[],'Saumure, colis 5 kg, commande avant 11 h'],
+  ['Blanc de seiche',['Frais','Décongelé']],
+  ['Seiche',['100/300','300/500'],'À commander le matin'],
+  ['Poulpe de roche',['2/3'],'Côtier, Erquy / Saint-Quay',1]]],
+ ['Saumons et truites',[
+  ['Pavé de saumon d\'Écosse sans arêtes',['100/200 g']],
+  ['Filet de saumon d\'Écosse trim D',['1,4/1,8','1,8/2,2']],
+  ['Saumon d\'Écosse Label Rouge',['3/4','4/5']]]],
+ ['Coquilles Saint-Jacques et noix',[
+  ['Coquille Saint-Jacques blanche',[],'Au cours du jour'],
+  ['Coquille Saint-Jacques blanche grosse',[],'Toute l\'année, précommande pour le vendredi'],
+  ['Noix de Saint-Jacques BZH en colis',['5 × 0,4 kg','15 × 0,4 kg','25 × 0,4 kg','2 × 1 kg','6 × 1 kg','10 × 1 kg'],'Sur précommande'],
+  ['Noix de Saint-Jacques décongelées',[],'Sur précommande']]],
+ ['Coquillages',[
+  ['Praires',[],'Erquy / Saint-Quay'],
+  ['Huîtres creuses de la Fresnaye',['N°2','N°3'],'Commande avant 11 h 30',1],
+  ['Huîtres creuses d\'Île-Tudy',['N°2','N°3']],
+  ['Bigorneaux',['Gros','Jumbo']],
+  ['Bulots vivants',['Colis 3 kg']],
+  ['Bulots cuits',['Colis 2 kg','Colis 3 kg']],
+  ['Couteaux'],
+  ['Coques moyennes'],
+  ['Palourde grise grosse',['Colis 3 kg'],'Commande avant 12 h'],
+  ['Vernis',['Colis 3 kg'],'Commande avant 12 h'],
+  ['Vénus',['Colis 3 kg'],'Commande avant 12 h']]],
+ ['Crustacés',[
+  ['Homard européen',['400/600','Épatté']],
+  ['Langouste royale',['0,7/1','1/1,3','1,3/1,7']],
+  ['Langoustine glacée',['10/15','15/20','20/30']]]],
+ ['Crevettes',[
+  ['Crevette de Madagascar Label Rouge',['10/20','20/30','30/40','40/60','60/80'],'Commande avant 11 h'],
+  ['Crevette sauvage de Madagascar',['40/60'],'Sur précommande'],
+  ['Crevette d\'Inde',['10/20','20/30','30/40']],
+  ['Crevette d\'Équateur',['20/30','30/40','30/50','40/60','60/80'],'Commande avant 11 h'],
+  ['Crevette grise cuite grosse',[],'Commande avant 11 h']]],
+ ['Thons et exotiques',[
+  ['Longe de thon albacore saumurée',[],'Commande avant 12 h']]],
+ ['Poissons d\'élevage',[
+  ['Bar d\'élevage',['3/400','4/600','6/800','8/1000'],'Turquie, colis 6 kg, commande avant 11 h'],
+  ['Dorade royale d\'élevage',['3/400','4/600','6/800','8/1000'],'Turquie, colis 6 kg, commande avant 11 h'],
+  ['Filet de bar d\'élevage',[],'Turquie, colis 3 kg, commande avant 11 h'],
+  ['Filet de dorade royale d\'élevage',[],'Turquie, colis 3 kg, commande avant 11 h']]],
+ ['Saurisserie et fumaison',[
+  ['Saumon fumé de Norvège',[],'Commande avant 11 h'],
+  ['Pavé de saumon fumé ficelle',[],'Commande avant 12 h'],
+  ['Haddock',[],'Commande avant 12 h'],
+  ['Chutes de haddock sans arêtes',['1 kg']],
+  ['Maquereau fumé',['Poivre','Provençale'],'Colis 2 kg'],
+  ['Kippers',['Colis 3 kg']],
+  ['Pavé de morue salée'],
+  ['Anchois',['Nature 1 kg','Provençale 200 g']],
+  ['Œufs de cabillaud fumés',['150/250 g'],'Poids variable'],
+  ['Œufs de cabillaud décongelés'],
+  ['Œufs de truite',['90 g']],
+  ['Encre de seiche',['Pot 500 g']]]],
+ ['Algues bio de Loctudy (Algolesko)',[
+  ['Dulse',['90 g']],
+  ['Haricot de mer',['1 kg']],
+  ['Pickles de wakame au citron',['1 kg']]]],
+ ['Décongelés',[
+  ['Encornet décongelé -100',['Bloc 2 × 5 kg','Bloc 10 kg']],
+  ['Encornet décongelé 100/200',['Bloc 2 × 5 kg','Bloc 1 × 5 kg','Bloc 10 kg']],
+  ['Encornet décongelé 200/300',['Bloc 2 × 5 kg','Bloc 1 × 5 kg','Bloc 10 kg']],
+  ['Encornet décongelé 300/500',['Bloc 2 × 5 kg','Bloc 1 × 5 kg','Bloc 10 kg']]]],
+ ['Épicerie et divers',[
+  ['Croque baby fromage pané',[],'Commande avant 12 h'],
+  ['Mayonnaise Morin',['Pot 135 g'],'Colis de 6, commande avant 12 h'],
+  ['Glace',['Bac 60 L']]]]
+];
+const nref=G.reduce((s,[,it])=>s+it.reduce((a,i)=>a+Math.max(1,(i[1]||[]).length),0),0);
+document.getElementById('nref').textContent=nref;
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const renderG=q=>{q=norm(q.trim());let shown=0;
+  const html=G.map(([t,items])=>{const it=q?items.filter(i=>norm(t+' '+i[0]+' '+(i[1]||[]).join(' ')+' '+(i[2]||'')).includes(q)):items;shown+=it.length;
+    return it.length?`<div class="cat"><h3>${esc(t)}</h3><ul>${it.map(([n,c=[],o='',b])=>`<li><span class="nm">${esc(n)}${b?'<span class="bzm">BZM</span>':''}</span>${c.length?`<span class="cal">${c.map(x=>`<em>${esc(x)}</em>`).join('')}</span>`:''}${o?`<small>${esc(o)}</small>`:''}</li>`).join('')}</ul></div>`:''}).join('');
+  document.getElementById('cats').innerHTML=html||`<p class="lead">Aucun produit ne correspond à « ${esc(q)} ». Appelez-nous au 02 96 63 66 05 : nous avons peut-être ce qu'il vous faut.</p>`;};
+renderG('');
+document.getElementById('q').addEventListener('input',e=>renderG(e.target.value));
+const form=document.getElementById('contact'),out=document.getElementById('out'),err=document.getElementById('err'),msg=document.getElementById('msg');
+form.addEventListener('submit',e=>{e.preventDefault();const v=id=>document.getElementById(id).value.trim();
+  if(!v('f-nom')||!v('f-msg')){err.style.display='block';out.classList.remove('show');return}
+  err.style.display='none';
+  msg.textContent=`Bonjour Les Filets d'Erquy,\n\n${v('f-msg')}\n\n${v('f-nom')}${v('f-etab')?' – '+v('f-etab'):''} (${v('f-type')})${v('f-tel')?'\nTél. : '+v('f-tel'):''}`;
+  out.classList.add('show');});
+document.getElementById('copy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(msg.textContent);e.target.textContent='Copié !'}catch(_){e.target.textContent='Sélectionnez le texte pour le copier'}});
+}
+</script>
+</body>
+</html>
