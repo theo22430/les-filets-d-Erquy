@@ -117,7 +117,7 @@ textarea{min-height:90px;resize:vertical}
           <label>Nom de l'entreprise<input id="sSoc" autocomplete="organization" maxlength="120"></label>
           <label>SIRET <small>(14 chiffres)</small><input id="sSiret" inputmode="numeric" maxlength="17" placeholder="123 456 789 00012"></label>
           <label>N° de TVA <small>(facultatif)</small><input id="sTva" maxlength="20"></label>
-          <label>Votre activité<select id="sAct"><option value="">Choisir…</option><option>Restaurant</option><option>Restaurant à Paris</option><option>Poissonnerie</option><option>Grande surface</option><option>Autre professionnel</option></select></label>
+          <label>Votre activité<select id="sAct"><option value="">Choisir…</option><option>Restaurant</option><option>Restaurant à Paris</option><option>Poissonnerie</option><option>Grande surface</option><option>Boucherie</option><option>Traiteur</option><option>Ehpad</option><option>Cantine</option><option>Autre professionnel</option></select></label>
         </div>
         <div class="g">
           <label>Prénom<input id="sPre" autocomplete="given-name" maxlength="80" required></label>
@@ -183,8 +183,8 @@ textarea{min-height:90px;resize:vertical}
 const SB_URL='https://heuvzcdgqmmluyrqiopv.supabase.co';
 const SB_KEY='sb_publishable_eP97HrRkwsXO8Wrd9R1rBw_niedYZ_h';
 const $=id=>document.getElementById(id);
-const ACT={'Restaurant':'restaurants','Restaurant à Paris':'restaurants-paris','Poissonnerie':'poissonneries','Grande surface':'grandes-surfaces'};
-const SEG={'restaurants':'Restaurants','restaurants-paris':'Restaurants à Paris','poissonneries':'Poissonneries','grandes-surfaces':'Grandes surfaces','particuliers':'Particuliers'};
+const ACT={'Restaurant':'restaurants','Restaurant à Paris':'restaurants-paris','Poissonnerie':'poissonneries','Grande surface':'grandes-surfaces','Boucherie':'grandes-surfaces','Traiteur':'grandes-surfaces','Ehpad':'grandes-surfaces','Cantine':'grandes-surfaces'};
+const SEG={'restaurants':'Restaurants','restaurants-paris':'Restaurants à Paris','poissonneries':'Poissonneries','grandes-surfaces':'Grandes surfaces, boucheries, traiteurs, Ehpad et cantines','particuliers':'Particuliers'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sb=window.supabase.createClient(SB_URL,SB_KEY);
 let user=null,profil=null,isAdmin=false,typeCompte='particulier';
@@ -304,7 +304,7 @@ async function loadCours(){
   }else if(!profil||!profil.segment){
     box.innerHTML='<div class="card"><h2>Feuilles de cours</h2><p>Aucune feuille de cours n’est encore associée à votre compte. Appelez-nous au 02 96 63 66 05 : nous vous activons la bonne catégorie.</p></div>';
   }else{
-    box.innerHTML='<div class="card"><h2>Feuille de cours · '+esc(SEG[profil.segment])+'</h2>'+list(profil.segment)+'</div>';
+    box.innerHTML='<div class="card"><h2>Feuille de cours · '+esc(profil.activite||SEG[profil.segment])+'</h2>'+list(profil.segment)+'</div>';
   }
 }
 $('coursArea').addEventListener('click',async e=>{
