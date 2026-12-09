@@ -157,7 +157,7 @@ textarea{min-height:90px;resize:vertical}
       <h2>Ma commande</h2>
       <form id="fCmd" novalidate>
         <div class="g">
-          <label>Date souhaitée <small>(au plus tôt demain, pas le dimanche)</small><input type="date" id="cDate" required></label>
+          <label>Date souhaitée <small>(au plus tôt demain, du lundi au vendredi, hors jours fériés)</small><input type="date" id="cDate" required></label>
           <label>Créneau<select id="cCren"><option value="matin">Matin</option><option value="apres-midi">Après-midi</option></select></label>
           <label>Mode<select id="cMode"><option value="livraison">Livraison</option><option value="retrait">Retrait au port d'Erquy</option></select></label>
         </div>
@@ -373,10 +373,17 @@ async function loadComptes(){
     const r=await sb.from('profils').update({segment:sel.value||null}).eq('id',sel.dataset.segUser);
     if(r.error){alert('Modification impossible.');loadComptes()}})}
 
+/* jours ouvrés : lundi au vendredi, hors jours fériés français */
+const paques=y=>{const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return Date.UTC(y,mo-1,da)};
+const ferie=iso=>{const [y,mo,da]=iso.split('-').map(Number),t=Date.UTC(y,mo-1,da),p=paques(y),J=864e5;
+  return ['1-1','5-1','5-8','7-14','8-15','11-1','11-11','12-25'].includes(mo+'-'+da)||t===p+J||t===p+39*J||t===p+50*J};
+const ouvre=iso=>{const w=new Date(iso+'T12:00:00Z').getUTCDay();return w!==0&&w!==6&&!ferie(iso)};
+const motifFerme=iso=>{const w=new Date(iso+'T12:00:00Z').getUTCDay();return w===0||w===6?'Pas de préparation le week-end':ferie(iso)?'Pas de préparation les jours fériés':''};
 /* formulaire de commande */
 const dEl=$('cDate');dEl.min=addDays(parisToday(),1);dEl.max=addDays(parisToday(),60);
 $('cMode').onchange=()=>{$('adrBox').hidden=$('cMode').value!=='livraison'};
-dEl.addEventListener('change',()=>{const d=new Date(dEl.value+'T12:00:00Z');dEl.setCustomValidity(d.getUTCDay()===0?'Pas de préparation le dimanche':'')});
+dEl.addEventListener('change',()=>{const m=dEl.value?motifFerme(dEl.value):'';dEl.setCustomValidity(m);
+  if(m){show($('cErr'),m+' : choisissez un jour du lundi au vendredi, hors jours fériés.');dEl.value=''}else $('cErr').hidden=true});
 function prodOptions(){
   const cats=[...new Set(CAT.map(p=>p.c))];
   return '<option value="">Choisir un produit…</option>'+cats.map(c=>'<optgroup label="'+esc(c)+'">'+CAT.filter(p=>p.c===c).map(p=>'<option>'+esc(p.n)+'</option>').join('')+'</optgroup>').join('')+'<option value="__autre">Autre (à préciser en remarque)</option>'}
@@ -403,7 +410,7 @@ $('fCmd').onsubmit=async e=>{e.preventDefault();hideAll($('cErr'),$('cOk'));
   if(!lignes.length)return show($('cErr'),'Ajoutez au moins un produit.');
   if(!dEl.value)return show($('cErr'),'Choisissez la date souhaitée.');
   if(dEl.value<dEl.min||dEl.value>dEl.max)return show($('cErr'),'La date doit être comprise entre demain et dans 60 jours.');
-  if(new Date(dEl.value+'T12:00:00Z').getUTCDay()===0)return show($('cErr'),'Pas de préparation le dimanche : choisissez un autre jour.');
+  if(!ouvre(dEl.value))return show($('cErr'),motifFerme(dEl.value)+' : choisissez un jour du lundi au vendredi, hors jours fériés.');
   const mode=$('cMode').value;
   if(mode==='livraison'&&!$('cAdr').value.trim())return show($('cErr'),'Indiquez l’adresse de livraison.');
   $('cGo').disabled=true;
