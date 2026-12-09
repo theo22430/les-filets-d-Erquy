@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commander – Les Filets d'Erquy</title>
+<link rel="icon" href="logo.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#061a2c);--ink:light-dark(#0a2540,#e8f0f7);--navy:#0a2a4a;--navy2:#123c66;--wave:#3f7bb5;--tint:light-dark(#eef4f9,#0b2338);--line:light-dark(#d5e2ee,#1b3a57);--mute:light-dark(#4d6680,#a6bbcf);--card:light-dark(#ffffff,#0a2236);--red:#d43a2f;--ok:light-dark(#1b7a45,#5fd38d)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--tint);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:Montserrat,"Arial Black",sans-serif;line-height:1.1;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}
+h2{font-size:24px;font-weight:800;margin-bottom:14px}
+h3{font-size:17px;font-weight:700}
+p{margin:0 0 10px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(5vw,16px)}
+nav .in{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px}
+.logo{display:flex;align-items:center;gap:10px;font:800 18px/1 Montserrat,sans-serif;text-decoration:none;margin-right:auto}
+.logo img{width:46px;height:46px}
+nav a.back{text-decoration:none;font-weight:500;padding:10px 0}
+.top{background:var(--navy);color:#fff;padding:clamp(28px,5vw,56px) max(5vw,16px)}
+.top .in{max-width:1100px;margin:0 auto}
+.top p{color:#cfe0f0;max-width:60ch;margin-top:10px}
+main{max-width:1100px;margin:0 auto;padding:28px max(5vw,16px) 72px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,30px);margin-bottom:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;border:0;background:var(--navy);color:#fff;font:700 15px Montserrat,sans-serif;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--navy2)}
+.btn[disabled]{opacity:.6;cursor:wait}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.ghost:hover{box-shadow:inset 0 0 0 2px var(--wave)}
+.btn.sm{min-height:38px;padding:0 16px;font-size:14px}
+:focus-visible{outline:3px solid var(--wave);outline-offset:2px}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:999px;padding:3px;gap:3px;margin-bottom:18px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;padding:9px 18px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+form .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 16px;margin-bottom:14px}
+label{display:block;font:600 14px Inter,sans-serif}
+label small{font-weight:400;color:var(--mute)}
+input,select,textarea{width:100%;margin-top:5px;min-height:46px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px Inter,sans-serif}
+textarea{min-height:90px;resize:vertical}
+.full{grid-column:1/-1}
+.pro-only[hidden]{display:none}
+.msg{padding:12px 14px;border-radius:10px;margin:12px 0;font-size:15px}
+.msg.err{background:color-mix(in srgb,var(--red) 14%,transparent);border:1px solid var(--red)}
+.msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);border:1px solid var(--ok)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;justify-content:space-between;margin-bottom:18px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.line{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,2fr) 90px 100px 44px;gap:8px;align-items:end;margin-bottom:10px}
+.line label{font-size:13px}
+.line .x{min-height:46px;border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;font-size:20px;cursor:pointer}
+@media(max-width:760px){.line{grid-template-columns:1fr 1fr;padding:12px;border:1px solid var(--line);border-radius:10px}.line .p,.line .c{grid-column:1/-1}}
+.cmd{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:var(--bg)}
+.cmd header{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;align-items:baseline}
+.cmd ul{margin:8px 0 0;padding-left:20px}
+.st{display:inline-block;font:700 12px Inter,sans-serif;padding:3px 10px;border-radius:999px;background:var(--tint);border:1px solid var(--line)}
+.st.confirmee,.st.prete,.st.livree{border-color:var(--ok);color:var(--ok)}
+.st.annulee{border-color:var(--red);color:var(--red)}
+.mute{color:var(--mute);font-size:14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<nav><div class="in">
+  <a class="logo" href="index.html"><img src="logo.png" alt="">Les Filets d'Erquy</a>
+  <a class="back" href="index.html">← Retour au site</a>
+</div></nav>
+
+<header class="top"><div class="in">
+  <h1>Commander</h1>
+  <p>Créez votre compte, composez votre commande et choisissez la date souhaitée. Nous la confirmons avec vous par téléphone ou par e-mail.</p>
+</div></header>
+
+<main>
+  <noscript><div class="card">Cette page demande JavaScript pour fonctionner. Vous pouvez aussi nous appeler au 02 96 63 66 05.</div></noscript>
+
+  <!-- Connexion / inscription -->
+  <section id="vAuth" hidden>
+    <div class="card">
+      <div class="seg" role="group" aria-label="Choix"><button type="button" id="tLogin" aria-pressed="true">J'ai déjà un compte</button><button type="button" id="tSign" aria-pressed="false">Créer un compte</button></div>
+
+      <form id="fLogin" novalidate>
+        <h2>Connexion</h2>
+        <div class="g">
+          <label>E-mail<input type="email" id="lMail" autocomplete="email" required></label>
+          <label>Mot de passe<input type="password" id="lPass" autocomplete="current-password" required></label>
+        </div>
+        <button class="btn" type="submit">Me connecter</button>
+        <button class="btn ghost" type="button" id="forgot">Mot de passe oublié</button>
+        <div class="msg err" id="lErr" hidden></div><div class="msg ok" id="lOk" hidden></div>
+      </form>
+
+      <form id="fSign" novalidate hidden>
+        <h2>Créer mon compte</h2>
+        <div class="seg" role="group" aria-label="Type de compte"><button type="button" id="tPart" aria-pressed="true">Particulier</button><button type="button" id="tPro" aria-pressed="false">Professionnel</button></div>
+        <div class="g pro-only" id="proBox" hidden>
+          <label>Nom de l'entreprise<input id="sSoc" autocomplete="organization" maxlength="120"></label>
+          <label>SIRET <small>(14 chiffres)</small><input id="sSiret" inputmode="numeric" maxlength="17" placeholder="123 456 789 00012"></label>
+          <label>N° de TVA <small>(facultatif)</small><input id="sTva" maxlength="20"></label>
+          <label>Activité<select id="sAct"><option value="">Choisir…</option><option>Restaurant</option><option>Hôtel</option><option>Poissonnerie</option><option>Traiteur</option><option>Grande surface</option><option>Collectivité / cantine</option><option>Grossiste</option><option>Autre</option></select></label>
+        </div>
+        <div class="g">
+          <label>Prénom<input id="sPre" autocomplete="given-name" maxlength="80" required></label>
+          <label>Nom<input id="sNom" autocomplete="family-name" maxlength="80" required></label>
+          <label>Téléphone<input id="sTel" type="tel" autocomplete="tel" maxlength="30" required></label>
+          <label>E-mail<input id="sMail" type="email" autocomplete="email" required></label>
+        </div>
+        <div class="g">
+          <label class="full">Adresse<input id="sAdr" autocomplete="street-address" maxlength="200" required></label>
+          <label>Code postal<input id="sCp" inputmode="numeric" maxlength="5" autocomplete="postal-code" required></label>
+          <label>Ville<input id="sVille" autocomplete="address-level2" maxlength="80" required></label>
+        </div>
+        <div class="g">
+          <label>Mot de passe <small>(8 caractères minimum)</small><input type="password" id="sPass" autocomplete="new-password" minlength="8" required></label>
+          <label>Confirmer le mot de passe<input type="password" id="sPass2" autocomplete="new-password" required></label>
+        </div>
+        <button class="btn" type="submit">Créer mon compte</button>
+        <div class="msg err" id="sErr" hidden></div><div class="msg ok" id="sOk" hidden></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Espace client -->
+  <section id="vApp" hidden>
+    <div class="bar">
+      <div><h2 style="margin:0" id="hello">Bonjour</h2><div class="mute" id="who"></div></div>
+      <div class="tabs">
+        <div class="seg" role="group" aria-label="Sections"><button type="button" data-tab="new" aria-pressed="true">Nouvelle commande</button><button type="button" data-tab="mine" aria-pressed="false">Mes commandes</button><button type="button" data-tab="admin" aria-pressed="false" id="tAdmin" hidden>Gestion</button></div>
+        <button class="btn ghost sm" id="logout" type="button">Me déconnecter</button>
+      </div>
+    </div>
+
+    <div id="pNew" class="card">
+      <h2>Ma commande</h2>
+      <form id="fCmd" novalidate>
+        <div class="g">
+          <label>Date souhaitée <small>(au plus tôt demain, pas le dimanche)</small><input type="date" id="cDate" required></label>
+          <label>Créneau<select id="cCren"><option value="matin">Matin</option><option value="apres-midi">Après-midi</option></select></label>
+          <label>Mode<select id="cMode"><option value="livraison">Livraison</option><option value="retrait">Retrait au port d'Erquy</option></select></label>
+        </div>
+        <label id="adrBox" style="margin-bottom:14px">Adresse de livraison<input id="cAdr" maxlength="300" autocomplete="street-address"></label>
+        <h3 style="margin:18px 0 10px">Produits</h3>
+        <div id="lines"></div>
+        <button class="btn ghost sm" type="button" id="addLine">+ Ajouter un produit</button>
+        <label style="margin-top:18px">Remarques <small>(facultatif)</small><textarea id="cNotes" maxlength="1000" placeholder="Horaire précis, consignes de livraison, produit souhaité qui n'est pas dans la liste…"></textarea></label>
+        <p class="mute" style="margin-top:10px">Les prix sont ceux du jour : nous vous les confirmons avant la préparation. Pour une commande le jour même, appelez le 02 96 63 66 05.</p>
+        <button class="btn" type="submit" id="cGo">Envoyer ma commande</button>
+        <div class="msg err" id="cErr" hidden></div><div class="msg ok" id="cOk" hidden></div>
+      </form>
+    </div>
+
+    <div id="pMine" class="card" hidden><h2>Mes commandes</h2><div id="mineList"></div></div>
+    <div id="pAdmin" class="card" hidden><h2>Toutes les commandes</h2><div id="adminList"></div></div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(()=>{
+const SB_URL='https://heuvzcdgqmmluyrqiopv.supabase.co';
+const SB_KEY='sb_publishable_eP97HrRkwsXO8Wrd9R1rBw_niedYZ_h';
+const CAT=[{"c":"Poisson","n":"Bar","o":["Bar de ligne · 0,5/1 (Erquy)","Bar de ligne · 1/2 (Lorient)","Entier · 5/800","Entier · 800/1","Entier · 1/1,5","Entier · 1,5/2","Entier · 2/3","Filet · 100/200","Filet · 200/300","Filet · +300 g"]},{"c":"Poisson","n":"Sole","o":["Entière · 300/400","Entière · 400/500"]},{"c":"Poisson","n":"Saint-Pierre","o":["Entier · 300/500","Entier · 1/1,5","Entier · 1,5/2"]},{"c":"Poisson","n":"Turbot","o":["Selon arrivage"]},{"c":"Poisson","n":"Lieu jaune","o":["Entier · VAT 3/5","Entier · VAT 5+","Entier · VDK 4/+","Filet · 800+"]},{"c":"Poisson","n":"Cabillaud","o":["Entier ligne · VAT 4/7","Entier ligne · VDK 4/6","Filet · 100/200","Filet · 200/400","Filet · 800+","Dos · 200/400","Dos · 400/800"]},{"c":"Poisson","n":"Merlu","o":["Entier · 1,2/1,8","Entier · 1,8/2,5","Filet avec peau · 200/400","Filet avec peau · 400/800","Filet avec peau · Sans arêtes","Filet pelé · 2/400","Filet pelé · 4/800","Filet pelé · Sans arêtes"]},{"c":"Poisson","n":"Rouget barbet","o":["Gratté · 200/300","Gratté · 300/500","Gratté · +500 g"]},{"c":"Poisson","n":"Dorade royale","o":["Entière · 2/3","Filet · 200+"]},{"c":"Poisson","n":"Dorade grise","o":["Entière · 3/500","Entière · 5/800","Entière · 800/1,2","Filet · 50/80","Filet · 80/+","Filet · 150/+"]},{"c":"Poisson","n":"Maigre","o":["Entier · 2/5"]},{"c":"Poisson","n":"Maquereau","o":["Extra · 100/200","Extra · 200/400","Fumé · Poivre 2 kg","Fumé · Provençale 2 kg"]},{"c":"Poisson","n":"Congre","o":["Entier · VAT 3/5","Filet · Avec peau","Filet · Pelé"]},{"c":"Poisson","n":"Églefin","o":["Filet sans flanc · 50/100","Filet sans flanc · 100/200","Filet sans arêtes · T3 -50 g","Filet sans arêtes · T2 +50 g","Dos · 200/400"]},{"c":"Poisson","n":"Grondin rouge","o":["Filet avec peau · Sans flanc"]},{"c":"Poisson","n":"Tacaud","o":["Filet · 60+","Filet · 100+","Filet sans arêtes · T1","Filet sans arêtes · T2"]},{"c":"Raies et écorchés","n":"Aile de raie","o":["Pelée · 2/500","Pelée · 2 faces 2/500"]},{"c":"Raies et écorchés","n":"Saumonette","o":["Pelée"]},{"c":"Céphalopodes","n":"Poulpe de roche","o":["Entier · 2/3"]},{"c":"Céphalopodes","n":"Anneaux d'encornet","o":["Saumure · Colis 5 kg","Aussi · Lamelles","Aussi · Tentacules"]},{"c":"Céphalopodes","n":"Blanc de seiche","o":["Blanc · Frais","Blanc · Décongelé","Seiche entière · 100/300","Seiche entière · 300/500"]},{"c":"Saumon et thon","n":"Saumon d'Écosse","o":["Pavé sans arêtes · 100/200 g","Filet trim D · 1,4/1,8","Filet trim D · 1,8/2,2","Entier Label Rouge · 3/4","Entier Label Rouge · 4/5"]},{"c":"Saumon et thon","n":"Longe de thon albacore","o":["Longe"]},{"c":"Crustacés","n":"Homard bleu","o":["400/600","Épatté"]},{"c":"Crustacés","n":"Langouste royale","o":["0,7/1","1/1,3","1,3/1,7"]},{"c":"Crustacés","n":"Araignée de mer","o":["Selon arrivage"]},{"c":"Crustacés","n":"Crevettes","o":["Madagascar Label Rouge · 10/20","Madagascar Label Rouge · 20/30","Madagascar Label Rouge · 30/40","Madagascar Label Rouge · 40/60","Madagascar Label Rouge · 60/80","Madagascar sauvage · 40/60","Inde · 10/20","Inde · 20/30","Inde · 30/40","Équateur · 20/30","Équateur · 30/40","Équateur · 30/50","Équateur · 40/60","Équateur · 60/80","Crevette grise cuite · Grosse","Langoustine glacée · 10/15","Langoustine glacée · 15/20","Langoustine glacée · 20/30"]},{"c":"Coquillages","n":"Huîtres creuses","o":["Fresnaye · N°2","Fresnaye · N°3","Île-Tudy · N°2","Île-Tudy · N°3"]},{"c":"Coquillages","n":"Praires","o":["Au kilo"]},{"c":"Coquillages","n":"Bulots","o":["Vivants · Colis 3 kg","Cuits · Colis 2 kg","Cuits · Colis 3 kg"]},{"c":"Coquillages","n":"Bigorneaux","o":["Gros","Jumbo"]},{"c":"Coquillages","n":"Palourdes","o":["Colis 3 kg"]},{"c":"Coquillages","n":"Couteaux","o":["Au kilo"]},{"c":"Coquillages","n":"Coques","o":["Moyennes"]},{"c":"Coquillages","n":"Vernis","o":["Colis 3 kg"]},{"c":"Coquillages","n":"Vénus","o":["Colis 3 kg"]},{"c":"Saint-Jacques","n":"Coquilles Saint-Jacques","o":["Coquille blanche · Courante","Coquille blanche · Grosse (précommande vendredi)"]},{"c":"Saint-Jacques","n":"Noix de Saint-Jacques","o":["Colis BZH · 5 × 0,4 kg","Colis BZH · 15 × 0,4 kg","Colis BZH · 25 × 0,4 kg","Colis BZH · 2 × 1 kg","Colis BZH · 6 × 1 kg","Colis BZH · 10 × 1 kg","Décongelées · Sur précommande"]}];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sb=window.supabase.createClient(SB_URL,SB_KEY);
+let user=null,profil=null,isAdmin=false,typeCompte='particulier';
+const show=(el,msg)=>{el.textContent=msg;el.hidden=!msg};
+const hideAll=(...els)=>els.forEach(e=>e.hidden=true);
+const pressed=(btns,on)=>btns.forEach(b=>b.setAttribute('aria-pressed',b===on?'true':'false'));
+const errTxt=e=>{const m=(e&&e.message)||'';
+  if(/Invalid login/i.test(m))return 'E-mail ou mot de passe incorrect.';
+  if(/already registered|already been registered/i.test(m))return 'Un compte existe déjà avec cet e-mail. Connectez-vous.';
+  if(/Email not confirmed/i.test(m))return "Votre e-mail n'est pas encore confirmé : ouvrez le message que nous vous avons envoyé.";
+  if(/rate limit|too many/i.test(m))return 'Trop de tentatives. Patientez quelques minutes puis réessayez.';
+  if(/Password should/i.test(m))return 'Mot de passe trop court (8 caractères minimum).';
+  return m||'Une erreur est survenue. Réessayez.'};
+
+/* date helpers (Paris) */
+const parisToday=()=>{const p=new Intl.DateTimeFormat('fr-CA',{timeZone:'Europe/Paris'}).format(new Date());return p};
+const addDays=(iso,n)=>{const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const frDate=iso=>new Date(iso+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+
+/* auth tabs */
+pressed([$('tLogin'),$('tSign')],$('tLogin'));
+$('tLogin').onclick=()=>{pressed([$('tLogin'),$('tSign')],$('tLogin'));$('fLogin').hidden=false;$('fSign').hidden=true};
+$('tSign').onclick=()=>{pressed([$('tLogin'),$('tSign')],$('tSign'));$('fLogin').hidden=true;$('fSign').hidden=false};
+$('tPart').onclick=()=>{typeCompte='particulier';pressed([$('tPart'),$('tPro')],$('tPart'));$('proBox').hidden=true;$('sSoc').required=$('sSiret').required=false};
+$('tPro').onclick=()=>{typeCompte='pro';pressed([$('tPart'),$('tPro')],$('tPro'));$('proBox').hidden=false;$('sSoc').required=$('sSiret').required=true};
+
+/* connexion */
+$('fLogin').onsubmit=async e=>{e.preventDefault();hideAll($('lErr'),$('lOk'));
+  const mail=$('lMail').value.trim(),pass=$('lPass').value;
+  if(!mail||!pass)return show($('lErr'),'Renseignez votre e-mail et votre mot de passe.');
+  const {error}=await sb.auth.signInWithPassword({email:mail,password:pass});
+  if(error)show($('lErr'),errTxt(error))};
+$('forgot').onclick=async()=>{hideAll($('lErr'),$('lOk'));const mail=$('lMail').value.trim();
+  if(!mail)return show($('lErr'),"Saisissez d'abord votre e-mail ci-dessus.");
+  const {error}=await sb.auth.resetPasswordForEmail(mail,{redirectTo:location.origin+location.pathname});
+  error?show($('lErr'),errTxt(error)):show($('lOk'),'Si un compte existe avec cet e-mail, un lien de réinitialisation vient de partir.')};
+
+/* inscription */
+$('sSiret').addEventListener('input',e=>{e.target.value=e.target.value.replace(/[^\d ]/g,'')});
+$('sCp').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'')});
+$('fSign').onsubmit=async e=>{e.preventDefault();hideAll($('sErr'),$('sOk'));
+  const v=id=>$(id).value.trim();
+  const siret=v('sSiret').replace(/\s/g,'');
+  const bad=
+    !v('sPre')||!v('sNom')?'Prénom et nom obligatoires.':
+    v('sTel').replace(/\D/g,'').length<6?'Numéro de téléphone invalide.':
+    !/^\S+@\S+\.\S+$/.test(v('sMail'))?'E-mail invalide.':
+    v('sAdr').length<3||!/^\d{5}$/.test(v('sCp'))||!v('sVille')?'Adresse, code postal (5 chiffres) et ville obligatoires.':
+    typeCompte==='pro'&&(!v('sSoc')||!/^\d{14}$/.test(siret))?"Nom d'entreprise et SIRET (14 chiffres) obligatoires pour un compte professionnel.":
+    $('sPass').value.length<8?'Mot de passe : 8 caractères minimum.':
+    $('sPass').value!==$('sPass2').value?'Les deux mots de passe ne sont pas identiques.':'';
+  if(bad)return show($('sErr'),bad);
+  const btn=e.submitter;btn&&(btn.disabled=true);
+  const data={type_compte:typeCompte,prenom:v('sPre'),nom:v('sNom'),telephone:v('sTel'),adresse:v('sAdr'),code_postal:v('sCp'),ville:v('sVille')};
+  if(typeCompte==='pro')Object.assign(data,{societe:v('sSoc'),siret:siret,tva:v('sTva'),activite:$('sAct').value});
+  const {data:r,error}=await sb.auth.signUp({email:v('sMail'),password:$('sPass').value,options:{data,emailRedirectTo:location.origin+location.pathname}});
+  btn&&(btn.disabled=false);
+  if(error)return show($('sErr'),errTxt(error));
+  if(r&&r.user&&Array.isArray(r.user.identities)&&r.user.identities.length===0)return show($('sErr'),'Un compte existe déjà avec cet e-mail. Connectez-vous.');
+  if(!r.session)show($('sOk'),'Compte créé. Un e-mail de confirmation vient de vous être envoyé : cliquez sur le lien qu’il contient, puis connectez-vous.')};
+
+/* session */
+async function loadUser(){
+  const {data:{session}}=await sb.auth.getSession();
+  user=session?session.user:null;
+  if(!user){$('vApp').hidden=true;$('vAuth').hidden=false;return}
+  const [p,a]=await Promise.all([
+    sb.from('profils').select('*').eq('id',user.id).maybeSingle(),
+    sb.from('admins').select('user_id').eq('user_id',user.id).maybeSingle()]);
+  profil=p.data;isAdmin=!!a.data;
+  $('vAuth').hidden=true;$('vApp').hidden=false;
+  $('hello').textContent='Bonjour '+(profil?profil.prenom:'');
+  $('who').textContent=profil?(profil.type_compte==='pro'?'Compte professionnel · '+(profil.societe||''):'Compte particulier')+' · '+profil.email:user.email;
+  $('tAdmin').hidden=!isAdmin;
+  if(profil&&!$('cAdr').value)$('cAdr').value=[profil.adresse,profil.code_postal+' '+profil.ville].join(', ');
+  if(!$('lines').children.length)addLine();
+}
+sb.auth.onAuthStateChange((ev)=>{setTimeout(loadUser,0)});
+$('logout').onclick=async()=>{await sb.auth.signOut();$('lines').innerHTML='';$('cOk').hidden=true};
+
+/* onglets */
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+  const t=b.dataset.tab;pressed([...document.querySelectorAll('[data-tab]')],b);
+  $('pNew').hidden=t!=='new';$('pMine').hidden=t!=='mine';$('pAdmin').hidden=t!=='admin';
+  if(t==='mine')loadMine();if(t==='admin')loadAdmin()});
+
+/* formulaire de commande */
+const dEl=$('cDate');dEl.min=addDays(parisToday(),1);dEl.max=addDays(parisToday(),60);
+$('cMode').onchange=()=>{$('adrBox').hidden=$('cMode').value!=='livraison'};
+dEl.addEventListener('change',()=>{const d=new Date(dEl.value+'T12:00:00Z');dEl.setCustomValidity(d.getUTCDay()===0?'Pas de préparation le dimanche':'')});
+function prodOptions(){
+  const cats=[...new Set(CAT.map(p=>p.c))];
+  return '<option value="">Choisir un produit…</option>'+cats.map(c=>'<optgroup label="'+esc(c)+'">'+CAT.filter(p=>p.c===c).map(p=>'<option>'+esc(p.n)+'</option>').join('')+'</optgroup>').join('')+'<option value="__autre">Autre (à préciser en remarque)</option>'}
+function addLine(){
+  const div=document.createElement('div');div.className='line';
+  div.innerHTML='<label class="p">Produit<select class="sp">'+prodOptions()+'</select></label>'+
+   '<label class="c">Calibre / conditionnement<select class="sc"><option value="">—</option></select></label>'+
+   '<label>Quantité<input class="sq" type="number" min="0.1" max="10000" step="0.1" value="1" inputmode="decimal"></label>'+
+   '<label>Unité<select class="su"><option>kg</option><option>pièce</option><option>colis</option></select></label>'+
+   '<button type="button" class="x" aria-label="Retirer cette ligne">×</button>';
+  div.querySelector('.sp').onchange=e=>{const p=CAT.find(x=>x.n===e.target.value);
+    div.querySelector('.sc').innerHTML='<option value="">'+(p?'Choisir…':'—')+'</option>'+(p?p.o.map(o=>'<option>'+esc(o)+'</option>').join(''):'')};
+  div.querySelector('.x').onclick=()=>{if($('lines').children.length>1)div.remove()};
+  $('lines').appendChild(div)}
+$('addLine').onclick=()=>{if($('lines').children.length<60)addLine()};
+
+$('fCmd').onsubmit=async e=>{e.preventDefault();hideAll($('cErr'),$('cOk'));
+  const lignes=[];
+  for(const d of $('lines').children){
+    const produit=d.querySelector('.sp').value,calibre=d.querySelector('.sc').value,q=parseFloat(d.querySelector('.sq').value);
+    if(!produit)continue;
+    if(!(q>0))return show($('cErr'),'Vérifiez les quantités.');
+    lignes.push({produit:produit==='__autre'?'Autre produit (voir remarques)':produit,calibre,quantite:q,unite:d.querySelector('.su').value})}
+  if(!lignes.length)return show($('cErr'),'Ajoutez au moins un produit.');
+  if(!dEl.value)return show($('cErr'),'Choisissez la date souhaitée.');
+  if(dEl.value<dEl.min||dEl.value>dEl.max)return show($('cErr'),'La date doit être comprise entre demain et dans 60 jours.');
+  if(new Date(dEl.value+'T12:00:00Z').getUTCDay()===0)return show($('cErr'),'Pas de préparation le dimanche : choisissez un autre jour.');
+  const mode=$('cMode').value;
+  if(mode==='livraison'&&!$('cAdr').value.trim())return show($('cErr'),'Indiquez l’adresse de livraison.');
+  $('cGo').disabled=true;
+  const {data,error}=await sb.rpc('passer_commande',{p_date:dEl.value,p_mode:mode,p_creneau:$('cCren').value,p_adresse:mode==='livraison'?$('cAdr').value.trim():'',p_notes:$('cNotes').value.trim(),p_lignes:lignes});
+  $('cGo').disabled=false;
+  if(error)return show($('cErr'),error.message.replace(/^.*?:\s*/,'')||'Erreur');
+  show($('cOk'),'Commande n° '+data+' envoyée pour le '+frDate(dEl.value)+'. Nous revenons vers vous pour la confirmer et vous donner les prix du jour.');
+  $('lines').innerHTML='';addLine();$('cNotes').value='';dEl.value=''};
+
+/* listes */
+const STAT={en_attente:'En attente',confirmee:'Confirmée',prete:'Prête',livree:'Livrée / retirée',annulee:'Annulée'};
+async function fetchCmds(){
+  const {data:cmds,error}=await sb.from('commandes').select('*').order('date_souhaitee',{ascending:false}).limit(200);
+  if(error)throw error;
+  const ids=cmds.map(c=>c.id);let L=[];
+  if(ids.length){const r=await sb.from('commande_lignes').select('*').in('commande_id',ids);if(r.error)throw r.error;L=r.data}
+  return cmds.map(c=>({...c,lignes:L.filter(l=>l.commande_id===c.id)}))}
+const linesHtml=c=>'<ul>'+c.lignes.map(l=>'<li>'+esc(l.produit)+(l.calibre?' – '+esc(l.calibre):'')+' : <strong>'+esc(String(l.quantite).replace('.',','))+' '+esc(l.unite)+'</strong></li>').join('')+'</ul>';
+const cmdHead=(c,extra)=>'<header><h3>N° '+c.id+' · '+esc(frDate(c.date_souhaitee))+'</h3><span class="st '+esc(c.statut)+'">'+esc(STAT[c.statut]||c.statut)+'</span></header>'+
+  '<div class="mute">'+(c.mode==='livraison'?'Livraison : '+esc(c.adresse_livraison||''):'Retrait au port d’Erquy')+' · '+(c.creneau==='matin'?'matin':'après-midi')+(extra||'')+'</div>';
+async function loadMine(){const box=$('mineList');box.textContent='Chargement…';
+  try{const cmds=(await fetchCmds()).filter(c=>c.user_id===user.id);
+    box.innerHTML=cmds.length?cmds.map(c=>'<div class="cmd">'+cmdHead(c)+linesHtml(c)+(c.notes?'<p class="mute">Remarque : '+esc(c.notes)+'</p>':'')+'</div>').join(''):'<p class="mute">Aucune commande pour le moment.</p>'
+  }catch(e){box.textContent='Impossible de charger vos commandes.'}}
+async function loadAdmin(){const box=$('adminList');box.textContent='Chargement…';
+  try{const [cmds,pr]=await Promise.all([fetchCmds(),sb.from('profils').select('*')]);
+    const P=Object.fromEntries((pr.data||[]).map(p=>[p.id,p]));
+    box.innerHTML=cmds.length?cmds.map(c=>{const p=P[c.user_id]||{};
+      const who=esc((p.societe?p.societe+' – ':'')+(p.prenom||'')+' '+(p.nom||''))+' · <a href="tel:'+esc((p.telephone||'').replace(/[^\d+]/g,''))+'">'+esc(p.telephone||'')+'</a> · '+esc(p.email||'')+(p.siret?' · SIRET '+esc(p.siret):'');
+      return '<div class="cmd" data-id="'+c.id+'">'+cmdHead(c)+'<p style="margin:6px 0 0"><strong>'+who+'</strong></p>'+linesHtml(c)+(c.notes?'<p class="mute">Remarque : '+esc(c.notes)+'</p>':'')+
+       '<label style="max-width:260px;margin-top:8px">Statut<select class="stsel">'+Object.entries(STAT).map(([k,v])=>'<option value="'+k+'"'+(k===c.statut?' selected':'')+'>'+v+'</option>').join('')+'</select></label></div>'}).join(''):'<p class="mute">Aucune commande.</p>';
+    box.querySelectorAll('.stsel').forEach(s=>s.onchange=async()=>{const id=s.closest('.cmd').dataset.id;
+      const {error}=await sb.from('commandes').update({statut:s.value}).eq('id',id);
+      if(error)alert('Échec de la mise à jour');else loadAdmin()})
+  }catch(e){box.textContent='Impossible de charger les commandes.'}}
+
+loadUser();
+})();
+</script>
+</body>
+</html>
