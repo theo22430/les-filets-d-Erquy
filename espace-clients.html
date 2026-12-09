@@ -60,6 +60,18 @@ textarea{min-height:90px;resize:vertical}
 .st.confirmee,.st.prete,.st.livree{border-color:var(--ok);color:var(--ok)}
 .st.annulee{border-color:var(--red);color:var(--red)}
 .mute{color:var(--mute);font-size:14px}
+.line{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,2fr) 90px 100px 44px;gap:8px;align-items:end;margin-bottom:10px}
+.line label{font-size:13px}
+.line .x{min-height:46px;border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;font-size:20px;cursor:pointer}
+@media(max-width:760px){.line{grid-template-columns:1fr 1fr;padding:12px;border:1px solid var(--line);border-radius:10px}.line .p,.line .c{grid-column:1/-1}}
+.cmd{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:var(--bg)}
+.cmd header{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;align-items:baseline}
+.cmd ul{margin:8px 0 0;padding-left:20px}
+.st{display:inline-block;font:700 12px Inter,sans-serif;padding:3px 10px;border-radius:999px;background:var(--tint);border:1px solid var(--line)}
+.st.confirmee,.st.prete,.st.livree{border-color:var(--ok);color:var(--ok)}
+.st.annulee{border-color:var(--red);color:var(--red)}
+.mute{color:var(--mute);font-size:14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .sheet{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:16px;background:var(--bg)}
 .sheet header{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;align-items:baseline;margin-bottom:10px}
 .sheet img{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
@@ -76,7 +88,7 @@ textarea{min-height:90px;resize:vertical}
 
 <header class="top"><div class="in">
   <h1>Espace clients</h1>
-  <p>Créez votre compte gratuit pour consulter chaque jour nos feuilles de cours à jour.</p>
+  <p>Créez votre compte gratuit : consultez nos feuilles de cours à jour chaque jour et passez commande en choisissant la date souhaitée.</p>
 </div></header>
 
 <main>
@@ -132,8 +144,12 @@ textarea{min-height:90px;resize:vertical}
   <section id="vApp" hidden>
     <div class="bar">
       <div><h2 style="margin:0" id="hello">Bonjour</h2><div class="mute" id="who"></div></div>
-      <button class="btn ghost sm" id="logout" type="button">Me déconnecter</button>
+      <div class="tabs">
+        <div class="seg" role="group" aria-label="Sections"><button type="button" data-tab="cours" aria-pressed="true">Feuilles de cours</button><button type="button" data-tab="new" aria-pressed="false">Commander</button><button type="button" data-tab="mine" aria-pressed="false">Mes commandes</button><button type="button" data-tab="admin" aria-pressed="false" id="tAdmin" hidden>Gestion des commandes</button></div>
+        <button class="btn ghost sm" id="logout" type="button">Me déconnecter</button>
+      </div>
     </div>
+    <div id="pCours">
 
     <div id="adminBox" class="card" hidden>
       <h2>Déposer une feuille de cours</h2>
@@ -153,7 +169,29 @@ textarea{min-height:90px;resize:vertical}
       <h2>Feuilles de cours</h2>
       <div id="coursList"><p class="mute">Chargement…</p></div>
     </div>
-  </section>
+    </div>
+<div id="pNew" class="card" hidden>
+      <h2>Ma commande</h2>
+      <form id="fCmd" novalidate>
+        <div class="g">
+          <label>Date souhaitée <small>(au plus tôt demain, pas le dimanche)</small><input type="date" id="cDate" required></label>
+          <label>Créneau<select id="cCren"><option value="matin">Matin</option><option value="apres-midi">Après-midi</option></select></label>
+          <label>Mode<select id="cMode"><option value="livraison">Livraison</option><option value="retrait">Retrait au port d'Erquy</option></select></label>
+        </div>
+        <label id="adrBox" style="margin-bottom:14px">Adresse de livraison<input id="cAdr" maxlength="300" autocomplete="street-address"></label>
+        <h3 style="margin:18px 0 10px">Produits</h3>
+        <div id="lines"></div>
+        <button class="btn ghost sm" type="button" id="addLine">+ Ajouter un produit</button>
+        <label style="margin-top:18px">Remarques <small>(facultatif)</small><textarea id="cNotes" maxlength="1000" placeholder="Horaire précis, consignes de livraison, produit souhaité qui n'est pas dans la liste…"></textarea></label>
+        <p class="mute" style="margin-top:10px">Les prix sont ceux du jour : nous vous les confirmons avant la préparation. Pour une commande le jour même, appelez le 02 96 63 66 05.</p>
+        <button class="btn" type="submit" id="cGo">Envoyer ma commande</button>
+        <div class="msg err" id="cErr" hidden></div><div class="msg ok" id="cOk" hidden></div>
+      </form>
+    </div>
+
+    <div id="pMine" class="card" hidden><h2>Mes commandes</h2><div id="mineList"></div></div>
+    <div id="pAdmin" class="card" hidden><h2>Toutes les commandes</h2><div id="adminList"></div></div>
+    </section>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -161,7 +199,6 @@ textarea{min-height:90px;resize:vertical}
 (()=>{
 const SB_URL='https://heuvzcdgqmmluyrqiopv.supabase.co';
 const SB_KEY='sb_publishable_eP97HrRkwsXO8Wrd9R1rBw_niedYZ_h';
-const CAT=[{"c":"Poisson","n":"Bar","o":["Bar de ligne · 0,5/1 (Erquy)","Bar de ligne · 1/2 (Lorient)","Entier · 5/800","Entier · 800/1","Entier · 1/1,5","Entier · 1,5/2","Entier · 2/3","Filet · 100/200","Filet · 200/300","Filet · +300 g"]},{"c":"Poisson","n":"Sole","o":["Entière · 300/400","Entière · 400/500"]},{"c":"Poisson","n":"Saint-Pierre","o":["Entier · 300/500","Entier · 1/1,5","Entier · 1,5/2"]},{"c":"Poisson","n":"Turbot","o":["Selon arrivage"]},{"c":"Poisson","n":"Lieu jaune","o":["Entier · VAT 3/5","Entier · VAT 5+","Entier · VDK 4/+","Filet · 800+"]},{"c":"Poisson","n":"Cabillaud","o":["Entier ligne · VAT 4/7","Entier ligne · VDK 4/6","Filet · 100/200","Filet · 200/400","Filet · 800+","Dos · 200/400","Dos · 400/800"]},{"c":"Poisson","n":"Merlu","o":["Entier · 1,2/1,8","Entier · 1,8/2,5","Filet avec peau · 200/400","Filet avec peau · 400/800","Filet avec peau · Sans arêtes","Filet pelé · 2/400","Filet pelé · 4/800","Filet pelé · Sans arêtes"]},{"c":"Poisson","n":"Rouget barbet","o":["Gratté · 200/300","Gratté · 300/500","Gratté · +500 g"]},{"c":"Poisson","n":"Dorade royale","o":["Entière · 2/3","Filet · 200+"]},{"c":"Poisson","n":"Dorade grise","o":["Entière · 3/500","Entière · 5/800","Entière · 800/1,2","Filet · 50/80","Filet · 80/+","Filet · 150/+"]},{"c":"Poisson","n":"Maigre","o":["Entier · 2/5"]},{"c":"Poisson","n":"Maquereau","o":["Extra · 100/200","Extra · 200/400","Fumé · Poivre 2 kg","Fumé · Provençale 2 kg"]},{"c":"Poisson","n":"Congre","o":["Entier · VAT 3/5","Filet · Avec peau","Filet · Pelé"]},{"c":"Poisson","n":"Églefin","o":["Filet sans flanc · 50/100","Filet sans flanc · 100/200","Filet sans arêtes · T3 -50 g","Filet sans arêtes · T2 +50 g","Dos · 200/400"]},{"c":"Poisson","n":"Grondin rouge","o":["Filet avec peau · Sans flanc"]},{"c":"Poisson","n":"Tacaud","o":["Filet · 60+","Filet · 100+","Filet sans arêtes · T1","Filet sans arêtes · T2"]},{"c":"Raies et écorchés","n":"Aile de raie","o":["Pelée · 2/500","Pelée · 2 faces 2/500"]},{"c":"Raies et écorchés","n":"Saumonette","o":["Pelée"]},{"c":"Céphalopodes","n":"Poulpe de roche","o":["Entier · 2/3"]},{"c":"Céphalopodes","n":"Anneaux d'encornet","o":["Saumure · Colis 5 kg","Aussi · Lamelles","Aussi · Tentacules"]},{"c":"Céphalopodes","n":"Blanc de seiche","o":["Blanc · Frais","Blanc · Décongelé","Seiche entière · 100/300","Seiche entière · 300/500"]},{"c":"Saumon et thon","n":"Saumon d'Écosse","o":["Pavé sans arêtes · 100/200 g","Filet trim D · 1,4/1,8","Filet trim D · 1,8/2,2","Entier Label Rouge · 3/4","Entier Label Rouge · 4/5"]},{"c":"Saumon et thon","n":"Longe de thon albacore","o":["Longe"]},{"c":"Crustacés","n":"Homard bleu","o":["400/600","Épatté"]},{"c":"Crustacés","n":"Langouste royale","o":["0,7/1","1/1,3","1,3/1,7"]},{"c":"Crustacés","n":"Araignée de mer","o":["Selon arrivage"]},{"c":"Crustacés","n":"Crevettes","o":["Madagascar Label Rouge · 10/20","Madagascar Label Rouge · 20/30","Madagascar Label Rouge · 30/40","Madagascar Label Rouge · 40/60","Madagascar Label Rouge · 60/80","Madagascar sauvage · 40/60","Inde · 10/20","Inde · 20/30","Inde · 30/40","Équateur · 20/30","Équateur · 30/40","Équateur · 30/50","Équateur · 40/60","Équateur · 60/80","Crevette grise cuite · Grosse","Langoustine glacée · 10/15","Langoustine glacée · 15/20","Langoustine glacée · 20/30"]},{"c":"Coquillages","n":"Huîtres creuses","o":["Fresnaye · N°2","Fresnaye · N°3","Île-Tudy · N°2","Île-Tudy · N°3"]},{"c":"Coquillages","n":"Praires","o":["Au kilo"]},{"c":"Coquillages","n":"Bulots","o":["Vivants · Colis 3 kg","Cuits · Colis 2 kg","Cuits · Colis 3 kg"]},{"c":"Coquillages","n":"Bigorneaux","o":["Gros","Jumbo"]},{"c":"Coquillages","n":"Palourdes","o":["Colis 3 kg"]},{"c":"Coquillages","n":"Couteaux","o":["Au kilo"]},{"c":"Coquillages","n":"Coques","o":["Moyennes"]},{"c":"Coquillages","n":"Vernis","o":["Colis 3 kg"]},{"c":"Coquillages","n":"Vénus","o":["Colis 3 kg"]},{"c":"Saint-Jacques","n":"Coquilles Saint-Jacques","o":["Coquille blanche · Courante","Coquille blanche · Grosse (précommande vendredi)"]},{"c":"Saint-Jacques","n":"Noix de Saint-Jacques","o":["Colis BZH · 5 × 0,4 kg","Colis BZH · 15 × 0,4 kg","Colis BZH · 25 × 0,4 kg","Colis BZH · 2 × 1 kg","Colis BZH · 6 × 1 kg","Colis BZH · 10 × 1 kg","Décongelées · Sur précommande"]}];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sb=window.supabase.createClient(SB_URL,SB_KEY);
@@ -233,10 +270,21 @@ async function loadUser(){
   $('hello').textContent='Bonjour '+(profil?profil.prenom:'');
   $('who').textContent=profil?(profil.type_compte==='pro'?'Compte professionnel · '+(profil.societe||''):'Compte particulier')+' · '+profil.email:user.email;
   $('adminBox').hidden=!isAdmin;
+  $('tAdmin').hidden=!isAdmin;
+  if(profil&&!$('cAdr').value)$('cAdr').value=[profil.adresse,profil.code_postal+' '+profil.ville].join(', ');
+  if(!$('lines').children.length)addLine();
   loadCours();
 }
 sb.auth.onAuthStateChange((ev)=>{setTimeout(loadUser,0)});
-$('logout').onclick=async()=>{await sb.auth.signOut()};
+$('logout').onclick=async()=>{await sb.auth.signOut();$('lines').innerHTML='';$('cOk').hidden=true};
+
+const CAT=[{"c":"Poisson","n":"Bar","o":["Bar de ligne · 0,5/1 (Erquy)","Bar de ligne · 1/2 (Lorient)","Entier · 5/800","Entier · 800/1","Entier · 1/1,5","Entier · 1,5/2","Entier · 2/3","Filet · 100/200","Filet · 200/300","Filet · +300 g"]},{"c":"Poisson","n":"Sole","o":["Entière · 300/400","Entière · 400/500"]},{"c":"Poisson","n":"Saint-Pierre","o":["Entier · 300/500","Entier · 1/1,5","Entier · 1,5/2"]},{"c":"Poisson","n":"Turbot","o":["Selon arrivage"]},{"c":"Poisson","n":"Lieu jaune","o":["Entier · VAT 3/5","Entier · VAT 5+","Entier · VDK 4/+","Filet · 800+"]},{"c":"Poisson","n":"Cabillaud","o":["Entier ligne · VAT 4/7","Entier ligne · VDK 4/6","Filet · 100/200","Filet · 200/400","Filet · 800+","Dos · 200/400","Dos · 400/800"]},{"c":"Poisson","n":"Merlu","o":["Entier · 1,2/1,8","Entier · 1,8/2,5","Filet avec peau · 200/400","Filet avec peau · 400/800","Filet avec peau · Sans arêtes","Filet pelé · 2/400","Filet pelé · 4/800","Filet pelé · Sans arêtes"]},{"c":"Poisson","n":"Rouget barbet","o":["Gratté · 200/300","Gratté · 300/500","Gratté · +500 g"]},{"c":"Poisson","n":"Dorade royale","o":["Entière · 2/3","Filet · 200+"]},{"c":"Poisson","n":"Dorade grise","o":["Entière · 3/500","Entière · 5/800","Entière · 800/1,2","Filet · 50/80","Filet · 80/+","Filet · 150/+"]},{"c":"Poisson","n":"Maigre","o":["Entier · 2/5"]},{"c":"Poisson","n":"Maquereau","o":["Extra · 100/200","Extra · 200/400","Fumé · Poivre 2 kg","Fumé · Provençale 2 kg"]},{"c":"Poisson","n":"Congre","o":["Entier · VAT 3/5","Filet · Avec peau","Filet · Pelé"]},{"c":"Poisson","n":"Églefin","o":["Filet sans flanc · 50/100","Filet sans flanc · 100/200","Filet sans arêtes · T3 -50 g","Filet sans arêtes · T2 +50 g","Dos · 200/400"]},{"c":"Poisson","n":"Grondin rouge","o":["Filet avec peau · Sans flanc"]},{"c":"Poisson","n":"Tacaud","o":["Filet · 60+","Filet · 100+","Filet sans arêtes · T1","Filet sans arêtes · T2"]},{"c":"Raies et écorchés","n":"Aile de raie","o":["Pelée · 2/500","Pelée · 2 faces 2/500"]},{"c":"Raies et écorchés","n":"Saumonette","o":["Pelée"]},{"c":"Céphalopodes","n":"Poulpe de roche","o":["Entier · 2/3"]},{"c":"Céphalopodes","n":"Anneaux d'encornet","o":["Saumure · Colis 5 kg","Aussi · Lamelles","Aussi · Tentacules"]},{"c":"Céphalopodes","n":"Blanc de seiche","o":["Blanc · Frais","Blanc · Décongelé","Seiche entière · 100/300","Seiche entière · 300/500"]},{"c":"Saumon et thon","n":"Saumon d'Écosse","o":["Pavé sans arêtes · 100/200 g","Filet trim D · 1,4/1,8","Filet trim D · 1,8/2,2","Entier Label Rouge · 3/4","Entier Label Rouge · 4/5"]},{"c":"Saumon et thon","n":"Longe de thon albacore","o":["Longe"]},{"c":"Crustacés","n":"Homard bleu","o":["400/600","Épatté"]},{"c":"Crustacés","n":"Langouste royale","o":["0,7/1","1/1,3","1,3/1,7"]},{"c":"Crustacés","n":"Araignée de mer","o":["Selon arrivage"]},{"c":"Crustacés","n":"Crevettes","o":["Madagascar Label Rouge · 10/20","Madagascar Label Rouge · 20/30","Madagascar Label Rouge · 30/40","Madagascar Label Rouge · 40/60","Madagascar Label Rouge · 60/80","Madagascar sauvage · 40/60","Inde · 10/20","Inde · 20/30","Inde · 30/40","Équateur · 20/30","Équateur · 30/40","Équateur · 30/50","Équateur · 40/60","Équateur · 60/80","Crevette grise cuite · Grosse","Langoustine glacée · 10/15","Langoustine glacée · 15/20","Langoustine glacée · 20/30"]},{"c":"Coquillages","n":"Huîtres creuses","o":["Fresnaye · N°2","Fresnaye · N°3","Île-Tudy · N°2","Île-Tudy · N°3"]},{"c":"Coquillages","n":"Praires","o":["Au kilo"]},{"c":"Coquillages","n":"Bulots","o":["Vivants · Colis 3 kg","Cuits · Colis 2 kg","Cuits · Colis 3 kg"]},{"c":"Coquillages","n":"Bigorneaux","o":["Gros","Jumbo"]},{"c":"Coquillages","n":"Palourdes","o":["Colis 3 kg"]},{"c":"Coquillages","n":"Couteaux","o":["Au kilo"]},{"c":"Coquillages","n":"Coques","o":["Moyennes"]},{"c":"Coquillages","n":"Vernis","o":["Colis 3 kg"]},{"c":"Coquillages","n":"Vénus","o":["Colis 3 kg"]},{"c":"Saint-Jacques","n":"Coquilles Saint-Jacques","o":["Coquille blanche · Courante","Coquille blanche · Grosse (précommande vendredi)"]},{"c":"Saint-Jacques","n":"Noix de Saint-Jacques","o":["Colis BZH · 5 × 0,4 kg","Colis BZH · 15 × 0,4 kg","Colis BZH · 25 × 0,4 kg","Colis BZH · 2 × 1 kg","Colis BZH · 6 × 1 kg","Colis BZH · 10 × 1 kg","Décongelées · Sur précommande"]}];
+const addDays=(iso,n)=>{const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+/* onglets */
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+  const t=b.dataset.tab;pressed([...document.querySelectorAll('[data-tab]')],b);
+  $('pCours').hidden=t!=='cours';$('pNew').hidden=t!=='new';$('pMine').hidden=t!=='mine';$('pAdmin').hidden=t!=='admin';
+  if(t==='mine')loadMine();if(t==='admin')loadAdmin()});
 
 /* feuilles de cours */
 const BUCKET='cours';
@@ -307,6 +355,73 @@ $('fUp').onsubmit=async e=>{e.preventDefault();hideAll($('uErr'),$('uOk'));
     show($('uOk'),n+' fichier'+(n>1?'s':'')+' publié'+(n>1?'s':'')+'.');$('uFile').value='';
   }catch(err){show($('uErr'),(err&&err.message)||'Échec de l’envoi.')}
   $('uGo').disabled=false;loadCours()};
+
+/* formulaire de commande */
+const dEl=$('cDate');dEl.min=addDays(parisToday(),1);dEl.max=addDays(parisToday(),60);
+$('cMode').onchange=()=>{$('adrBox').hidden=$('cMode').value!=='livraison'};
+dEl.addEventListener('change',()=>{const d=new Date(dEl.value+'T12:00:00Z');dEl.setCustomValidity(d.getUTCDay()===0?'Pas de préparation le dimanche':'')});
+function prodOptions(){
+  const cats=[...new Set(CAT.map(p=>p.c))];
+  return '<option value="">Choisir un produit…</option>'+cats.map(c=>'<optgroup label="'+esc(c)+'">'+CAT.filter(p=>p.c===c).map(p=>'<option>'+esc(p.n)+'</option>').join('')+'</optgroup>').join('')+'<option value="__autre">Autre (à préciser en remarque)</option>'}
+function addLine(){
+  const div=document.createElement('div');div.className='line';
+  div.innerHTML='<label class="p">Produit<select class="sp">'+prodOptions()+'</select></label>'+
+   '<label class="c">Calibre / conditionnement<select class="sc"><option value="">—</option></select></label>'+
+   '<label>Quantité<input class="sq" type="number" min="0.1" max="10000" step="0.1" value="1" inputmode="decimal"></label>'+
+   '<label>Unité<select class="su"><option>kg</option><option>pièce</option><option>colis</option></select></label>'+
+   '<button type="button" class="x" aria-label="Retirer cette ligne">×</button>';
+  div.querySelector('.sp').onchange=e=>{const p=CAT.find(x=>x.n===e.target.value);
+    div.querySelector('.sc').innerHTML='<option value="">'+(p?'Choisir…':'—')+'</option>'+(p?p.o.map(o=>'<option>'+esc(o)+'</option>').join(''):'')};
+  div.querySelector('.x').onclick=()=>{if($('lines').children.length>1)div.remove()};
+  $('lines').appendChild(div)}
+$('addLine').onclick=()=>{if($('lines').children.length<60)addLine()};
+
+$('fCmd').onsubmit=async e=>{e.preventDefault();hideAll($('cErr'),$('cOk'));
+  const lignes=[];
+  for(const d of $('lines').children){
+    const produit=d.querySelector('.sp').value,calibre=d.querySelector('.sc').value,q=parseFloat(d.querySelector('.sq').value);
+    if(!produit)continue;
+    if(!(q>0))return show($('cErr'),'Vérifiez les quantités.');
+    lignes.push({produit:produit==='__autre'?'Autre produit (voir remarques)':produit,calibre,quantite:q,unite:d.querySelector('.su').value})}
+  if(!lignes.length)return show($('cErr'),'Ajoutez au moins un produit.');
+  if(!dEl.value)return show($('cErr'),'Choisissez la date souhaitée.');
+  if(dEl.value<dEl.min||dEl.value>dEl.max)return show($('cErr'),'La date doit être comprise entre demain et dans 60 jours.');
+  if(new Date(dEl.value+'T12:00:00Z').getUTCDay()===0)return show($('cErr'),'Pas de préparation le dimanche : choisissez un autre jour.');
+  const mode=$('cMode').value;
+  if(mode==='livraison'&&!$('cAdr').value.trim())return show($('cErr'),'Indiquez l’adresse de livraison.');
+  $('cGo').disabled=true;
+  const {data,error}=await sb.rpc('passer_commande',{p_date:dEl.value,p_mode:mode,p_creneau:$('cCren').value,p_adresse:mode==='livraison'?$('cAdr').value.trim():'',p_notes:$('cNotes').value.trim(),p_lignes:lignes});
+  $('cGo').disabled=false;
+  if(error)return show($('cErr'),error.message.replace(/^.*?:\s*/,'')||'Erreur');
+  show($('cOk'),'Commande n° '+data+' envoyée pour le '+frDate(dEl.value)+'. Nous revenons vers vous pour la confirmer et vous donner les prix du jour.');
+  $('lines').innerHTML='';addLine();$('cNotes').value='';dEl.value=''};
+
+/* listes */
+const STAT={en_attente:'En attente',confirmee:'Confirmée',prete:'Prête',livree:'Livrée / retirée',annulee:'Annulée'};
+async function fetchCmds(){
+  const {data:cmds,error}=await sb.from('commandes').select('*').order('date_souhaitee',{ascending:false}).limit(200);
+  if(error)throw error;
+  const ids=cmds.map(c=>c.id);let L=[];
+  if(ids.length){const r=await sb.from('commande_lignes').select('*').in('commande_id',ids);if(r.error)throw r.error;L=r.data}
+  return cmds.map(c=>({...c,lignes:L.filter(l=>l.commande_id===c.id)}))}
+const linesHtml=c=>'<ul>'+c.lignes.map(l=>'<li>'+esc(l.produit)+(l.calibre?' – '+esc(l.calibre):'')+' : <strong>'+esc(String(l.quantite).replace('.',','))+' '+esc(l.unite)+'</strong></li>').join('')+'</ul>';
+const cmdHead=(c,extra)=>'<header><h3>N° '+c.id+' · '+esc(frDate(c.date_souhaitee))+'</h3><span class="st '+esc(c.statut)+'">'+esc(STAT[c.statut]||c.statut)+'</span></header>'+
+  '<div class="mute">'+(c.mode==='livraison'?'Livraison : '+esc(c.adresse_livraison||''):'Retrait au port d’Erquy')+' · '+(c.creneau==='matin'?'matin':'après-midi')+(extra||'')+'</div>';
+async function loadMine(){const box=$('mineList');box.textContent='Chargement…';
+  try{const cmds=(await fetchCmds()).filter(c=>c.user_id===user.id);
+    box.innerHTML=cmds.length?cmds.map(c=>'<div class="cmd">'+cmdHead(c)+linesHtml(c)+(c.notes?'<p class="mute">Remarque : '+esc(c.notes)+'</p>':'')+'</div>').join(''):'<p class="mute">Aucune commande pour le moment.</p>'
+  }catch(e){box.textContent='Impossible de charger vos commandes.'}}
+async function loadAdmin(){const box=$('adminList');box.textContent='Chargement…';
+  try{const [cmds,pr]=await Promise.all([fetchCmds(),sb.from('profils').select('*')]);
+    const P=Object.fromEntries((pr.data||[]).map(p=>[p.id,p]));
+    box.innerHTML=cmds.length?cmds.map(c=>{const p=P[c.user_id]||{};
+      const who=esc((p.societe?p.societe+' – ':'')+(p.prenom||'')+' '+(p.nom||''))+' · <a href="tel:'+esc((p.telephone||'').replace(/[^\d+]/g,''))+'">'+esc(p.telephone||'')+'</a> · '+esc(p.email||'')+(p.siret?' · SIRET '+esc(p.siret):'');
+      return '<div class="cmd" data-id="'+c.id+'">'+cmdHead(c)+'<p style="margin:6px 0 0"><strong>'+who+'</strong></p>'+linesHtml(c)+(c.notes?'<p class="mute">Remarque : '+esc(c.notes)+'</p>':'')+
+       '<label style="max-width:260px;margin-top:8px">Statut<select class="stsel">'+Object.entries(STAT).map(([k,v])=>'<option value="'+k+'"'+(k===c.statut?' selected':'')+'>'+v+'</option>').join('')+'</select></label></div>'}).join(''):'<p class="mute">Aucune commande.</p>';
+    box.querySelectorAll('.stsel').forEach(s=>s.onchange=async()=>{const id=s.closest('.cmd').dataset.id;
+      const {error}=await sb.from('commandes').update({statut:s.value}).eq('id',id);
+      if(error)alert('Échec de la mise à jour');else loadAdmin()})
+  }catch(e){box.textContent='Impossible de charger les commandes.'}}
 
 loadUser();
 })();
