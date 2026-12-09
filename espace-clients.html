@@ -158,7 +158,6 @@ textarea{min-height:90px;resize:vertical}
       <form id="fCmd" novalidate>
         <div class="g">
           <label>Date souhaitée <small>(au plus tôt demain, du lundi au vendredi, hors jours fériés)</small><input type="date" id="cDate" required></label>
-          <label>Créneau<select id="cCren"><option value="matin">Matin</option><option value="apres-midi">Après-midi</option></select></label>
           <label>Mode<select id="cMode"><option value="livraison">Livraison</option><option value="retrait">Retrait au port d'Erquy</option></select></label>
         </div>
         <label id="adrBox" style="margin-bottom:14px">Adresse de livraison<input id="cAdr" maxlength="300" autocomplete="street-address"></label>
@@ -414,7 +413,7 @@ $('fCmd').onsubmit=async e=>{e.preventDefault();hideAll($('cErr'),$('cOk'));
   const mode=$('cMode').value;
   if(mode==='livraison'&&!$('cAdr').value.trim())return show($('cErr'),'Indiquez l’adresse de livraison.');
   $('cGo').disabled=true;
-  const {data,error}=await sb.rpc('passer_commande',{p_date:dEl.value,p_mode:mode,p_creneau:$('cCren').value,p_adresse:mode==='livraison'?$('cAdr').value.trim():'',p_notes:$('cNotes').value.trim(),p_lignes:lignes});
+  const {data,error}=await sb.rpc('passer_commande',{p_date:dEl.value,p_mode:mode,p_adresse:mode==='livraison'?$('cAdr').value.trim():'',p_notes:$('cNotes').value.trim(),p_lignes:lignes});
   $('cGo').disabled=false;
   if(error)return show($('cErr'),error.message.replace(/^.*?:\s*/,'')||'Erreur');
   show($('cOk'),'Commande n° '+data+' envoyée pour le '+frDate(dEl.value)+'. Nous revenons vers vous pour la confirmer et vous donner les prix du jour.');
@@ -430,7 +429,7 @@ async function fetchCmds(){
   return cmds.map(c=>({...c,lignes:L.filter(l=>l.commande_id===c.id)}))}
 const linesHtml=c=>'<ul>'+c.lignes.map(l=>'<li>'+esc(l.produit)+(l.calibre?' – '+esc(l.calibre):'')+' : <strong>'+esc(String(l.quantite).replace('.',','))+' '+esc(l.unite)+'</strong></li>').join('')+'</ul>';
 const cmdHead=(c,extra)=>'<header><h3>N° '+c.id+' · '+esc(frDate(c.date_souhaitee))+'</h3><span class="st '+esc(c.statut)+'">'+esc(STAT[c.statut]||c.statut)+'</span></header>'+
-  '<div class="mute">'+(c.mode==='livraison'?'Livraison : '+esc(c.adresse_livraison||''):'Retrait au port d’Erquy')+' · '+(c.creneau==='matin'?'matin':'après-midi')+(extra||'')+'</div>';
+  '<div class="mute">'+(c.mode==='livraison'?'Livraison : '+esc(c.adresse_livraison||''):'Retrait au port d’Erquy')+(extra||'')+'</div>';
 async function loadMine(){const box=$('mineList');box.textContent='Chargement…';
   try{const cmds=(await fetchCmds()).filter(c=>c.user_id===user.id);
     box.innerHTML=cmds.length?cmds.map(c=>'<div class="cmd">'+cmdHead(c)+linesHtml(c)+(c.notes?'<p class="mute">Remarque : '+esc(c.notes)+'</p>':'')+'</div>').join(''):'<p class="mute">Aucune commande pour le moment.</p>'
