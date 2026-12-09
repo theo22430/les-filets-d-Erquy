@@ -121,7 +121,7 @@ textarea{min-height:110px;resize:vertical}
 .cal em{font-style:normal;font-size:13px;background:var(--tint);border-radius:5px;padding:1px 7px;white-space:nowrap}
 .cat li small{flex-basis:100%;line-height:1.35;color:var(--mute);font-size:13px}
 .gamme{background:var(--tint)}
-.pros .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,4vw,60px);align-items:start}
+.pros .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(28px,4vw,60px);align-items:start}
 .who{display:grid;gap:10px;margin-top:22px}
 .who div{border-left:4px solid var(--navy);padding:4px 0 4px 14px}
 :root[data-theme=dark] .who div{border-color:var(--wave)}
@@ -252,7 +252,7 @@ nav ul{gap:0 14px;font-size:15px}
   <div class="wrap">
     <div>
       <h2>Restaurateurs, hôteliers, poissonniers</h2>
-      <p class="lead" style="margin-top:14px">Recevez notre cours du jour et passez commande directement auprès de l'équipe.</p>
+      <p class="lead" style="margin-top:14px">Appelez directement l'équipe pour recevoir notre cours du jour et passer commande.</p>
       <div class="who">
         <div><b>Restaurants</b>Filets faits main, dos, noix de Saint-Jacques BZH, poissons nobles.</div>
         <div><b>Hôtels</b>Crustacés, huîtres, coquillages et poissons pour vos cartes et événements.</div>
@@ -264,31 +264,10 @@ nav ul{gap:0 14px;font-size:15px}
         <div><b>Dimitri</b><span class="nowrap">06 08 74 95 53</span></div>
       </div>
     </div>
-    <form id="contact" novalidate>
-      <h3>Demander le cours du jour</h3>
-      <div class="two">
-        <label for="f-nom">Nom<input id="f-nom" name="nom" autocomplete="name" required></label>
-        <label for="f-etab">Établissement<input id="f-etab" name="etab" autocomplete="organization"></label>
-      </div>
-      <div class="two">
-        <label for="f-type">Vous êtes
-          <select id="f-type" name="type"><option>Restaurant</option><option>Hôtel</option><option>Poissonnerie</option><option>Particulier</option><option>Autre</option></select>
-        </label>
-        <label for="f-tel">Téléphone<input id="f-tel" name="tel" type="tel" autocomplete="tel"></label>
-      </div>
-      <label for="f-msg">Votre demande<textarea id="f-msg" name="msg" placeholder="Ex. 1 colis de noix de Saint-Jacques BZH et 5 kg de filets de merlu pour vendredi"></textarea></label>
-      <button class="btn navy" type="submit">Préparer ma demande</button>
-      <p id="err" role="alert" style="color:#c0392b;margin:0;display:none">Indiquez au moins votre nom et votre demande.</p>
-      <div class="out" id="out" aria-live="polite">
-        <b>Votre demande est prête.</b> Copiez-la et envoyez-la à erquy@filetsderquy.fr ou par SMS à l'équipe :
-        <pre id="msg"></pre>
-        <button class="btn navy" type="button" id="copy">Copier le message</button>
-      </div>
-    </form>
   </div>
 </section>
 
-<footer class="band">
+<footer class="band" id="contact">
   <div class="wrap">
     <div><img src="logo.png" width="76" height="76" alt="Logo Les Filets d'Erquy" style="margin-bottom:12px"><h3>Les Filets d'Erquy</h3><p>Port de pêche</p><p>22430 Erquy</p></div>
     <div><h3>Nous joindre</h3><p class="nowrap">02 96 63 66 05</p><p><a href="mailto:erquy@filetsderquy.fr">erquy@filetsderquy.fr</a></p></div>
@@ -488,13 +467,6 @@ const renderG=q=>{q=norm(q.trim());let shown=0;
   document.getElementById('cats').innerHTML=html||`<p class="lead">Aucun produit ne correspond à « ${esc(q)} ». Appelez-nous au 02 96 63 66 05 : nous avons peut-être ce qu'il vous faut.</p>`;};
 renderG('');
 document.getElementById('q').addEventListener('input',e=>renderG(e.target.value));
-const form=document.getElementById('contact'),out=document.getElementById('out'),err=document.getElementById('err'),msg=document.getElementById('msg');
-form.addEventListener('submit',e=>{e.preventDefault();const v=id=>document.getElementById(id).value.trim();
-  if(!v('f-nom')||!v('f-msg')){err.style.display='block';out.classList.remove('show');return}
-  err.style.display='none';
-  msg.textContent=`Bonjour Les Filets d'Erquy,\n\n${v('f-msg')}\n\n${v('f-nom')}${v('f-etab')?' – '+v('f-etab'):''} (${v('f-type')})${v('f-tel')?'\nTél. : '+v('f-tel'):''}`;
-  out.classList.add('show');});
-document.getElementById('copy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(msg.textContent);e.target.textContent='Copié !'}catch(_){e.target.textContent='Sélectionnez le texte pour le copier'}});
 }
 </script>
 </body>
