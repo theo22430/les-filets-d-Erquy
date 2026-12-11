@@ -160,6 +160,7 @@ textarea{min-height:90px;resize:vertical}
           <label>Date souhaitée <small>(au plus tôt demain, du lundi au vendredi, hors jours fériés)</small><input type="date" id="cDate" required></label>
           <label>Mode<select id="cMode"><option value="livraison">Livraison</option><option value="retrait">Retrait au port d'Erquy</option></select></label>
         </div>
+        <p id="retraitInfo" class="mute" style="margin:0 0 14px" hidden>Particuliers : les commandes sont à récupérer au port d'Erquy entre 8 h et 12 h.</p>
         <label id="adrBox" style="margin-bottom:14px">Adresse de livraison<input id="cAdr" maxlength="300" autocomplete="street-address"></label>
         <h3 style="margin:18px 0 10px">Produits</h3>
         <div id="lines"></div>
@@ -380,7 +381,7 @@ const ouvre=iso=>{const w=new Date(iso+'T12:00:00Z').getUTCDay();return w!==0&&w
 const motifFerme=iso=>{const w=new Date(iso+'T12:00:00Z').getUTCDay();return w===0||w===6?'Pas de préparation le week-end':ferie(iso)?'Pas de préparation les jours fériés':''};
 /* formulaire de commande */
 const dEl=$('cDate');dEl.min=addDays(parisToday(),1);dEl.max=addDays(parisToday(),60);
-$('cMode').onchange=()=>{$('adrBox').hidden=$('cMode').value!=='livraison'};
+$('cMode').onchange=()=>{$('adrBox').hidden=$('cMode').value!=='livraison';$('retraitInfo').hidden=$('cMode').value!=='retrait'};
 dEl.addEventListener('change',()=>{const m=dEl.value?motifFerme(dEl.value):'';dEl.setCustomValidity(m);
   if(m){show($('cErr'),m+' : choisissez un jour du lundi au vendredi, hors jours fériés.');dEl.value=''}else $('cErr').hidden=true});
 function prodOptions(){
