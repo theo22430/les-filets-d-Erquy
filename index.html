@@ -153,38 +153,6 @@ nav ul{gap:0 14px;font-size:15px}
 }
 @media(prefers-reduced-motion:no-preference){.drift{animation:drift 7s ease-in-out infinite alternate}}
 @keyframes drift{to{transform:translateX(-40px)}}
-
-.add{margin-top:auto;min-height:44px;width:100%;border:0;border-radius:999px;background:var(--navy);color:#fff;font:700 14px Montserrat,sans-serif;cursor:pointer;padding:0 16px}
-.add:hover{background:var(--navy2)}
-.card .wts+.add{margin-top:12px}
-.addg{margin-left:auto;flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 20px/1 Montserrat,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
-.addg:hover{background:var(--navy);border-color:var(--navy);color:#fff}
-.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:30;display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:0 22px;border:0;border-radius:999px;background:var(--red);color:#fff;font:800 16px Montserrat,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(10,42,74,.35)}
-.fab svg{width:24px;height:24px}
-.fab b{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 7px;border-radius:999px;background:#fff;color:var(--red);font:800 14px Inter,sans-serif}
-.fab.bump{animation:bump .5s}
-@keyframes bump{40%{transform:scale(1.12)}}
-dialog.pdlg{border:0;border-radius:20px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100svh - 24px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
-dialog.pdlg::backdrop{background:rgba(6,26,44,.6)}
-.pdlg .in{padding:22px 24px 24px;display:grid;gap:14px}
-.pdlg h3{font:800 21px/1.2 Montserrat,sans-serif;margin:0}
-.pdlg label{display:block;font:600 14px Inter,sans-serif}
-.pdlg select,.pdlg input{width:100%;margin-top:5px;min-height:46px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px Inter,sans-serif}
-.pdlg .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.pdlg .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
-.pdlg .btn.navy{color:#fff}
-.pdlg .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
-.pdlg .x{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:50%;border:0;background:var(--tint);color:var(--ink);font-size:22px;cursor:pointer}
-.pdlg .note{color:var(--mute);font-size:14px;margin:0}
-.cline{display:grid;grid-template-columns:minmax(0,1fr) 84px 92px 40px;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
-.cline:first-child{border-top:0}
-.cline .nm2{font-weight:600}
-.cline small{display:block;color:var(--mute);font-weight:400}
-.cline input,.cline select{margin:0;min-height:42px;padding:6px 8px}
-.cline .rm{width:40px;height:40px;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font-size:20px;cursor:pointer}
-@media(max-width:520px){.cline{grid-template-columns:1fr 1fr 40px}.cline .nm2{grid-column:1/-1}}
-.toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--navy);color:#fff;padding:12px 20px;border-radius:999px;font:600 15px Inter,sans-serif;z-index:40;transition:.25s}
-.toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -313,35 +281,6 @@ dialog.pdlg::backdrop{background:rgba(6,26,44,.6)}
   <svg class="sea" aria-hidden="true"><use href="#sea"/></svg>
 </footer>
 
-
-<button class="fab" id="fab" type="button" aria-label="Ouvrir mon panier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.5l2.2 11h10.6l2-8H7"/><circle cx="9.5" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>Panier <b id="fabN">0</b></button>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-<dialog class="pdlg" id="addDlg" aria-labelledby="addNom">
-  <button class="x" type="button" data-close aria-label="Fermer">×</button>
-  <form class="in" id="addForm" method="dialog" novalidate>
-    <h3 id="addNom">Produit</h3>
-    <label id="addCalBox">Calibre / présentation<select id="addCal"></select></label>
-    <p class="note" id="addNoCal" hidden>Pas de calibre listé pour ce produit : précisez-le dans les remarques à l'étape suivante.</p>
-    <div class="row2">
-      <label>Quantité<input id="addQte" type="number" min="0.1" max="10000" step="0.1" value="1" inputmode="decimal"></label>
-      <label>Unité<select id="addUni"><option>kg</option><option>pièce</option><option>colis</option></select></label>
-    </div>
-    <div class="acts"><button class="btn ghost" type="button" data-close>Annuler</button><button class="btn navy" type="submit">Ajouter au panier</button></div>
-  </form>
-</dialog>
-
-<dialog class="pdlg" id="cartDlg" aria-labelledby="cartTitle">
-  <button class="x" type="button" data-close aria-label="Fermer">×</button>
-  <div class="in">
-    <h3 id="cartTitle">Mon panier</h3>
-    <div id="cartLines"></div>
-    <p class="note" id="cartNote">Les prix du jour vous sont confirmés avant la préparation. Pour valider, vous choisirez la date de livraison ou de retrait dans votre espace client (compte gratuit).</p>
-    <div class="acts"><button class="btn ghost" type="button" id="cartClear">Vider le panier</button><a class="btn navy" id="cartGo" href="espace-clients.html#panier">Valider ma commande</a></div>
-  </div>
-</dialog>
-
-<script src="panier.js"></script>
 <script>
 {
 const K=[
@@ -398,7 +337,7 @@ const P=[
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const slug=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const ph=n=>`<div class="ph"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M30 36c10-14 40-16 56 0-16 15-46 14-56 0z" fill="#fff"/><path d="M86 36l14-10v20z" fill="#fff"/><circle cx="42" cy="33" r="3" fill="#0a2a4a"/><path d="M14 56q8-7 16 0t16 0 16 0 16 0 16 0 16 0M14 66q8-7 16 0t16 0 16 0 16 0 16 0 16 0" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/></svg><span>${esc(n)}</span></div>`;
-const card=p=>`<article class="card"><div class="pic">${p.img?`<img src="img/${p.img}.jpg" alt="${esc(p.n)}" loading="lazy"${p.fit?' class="fit"':''}${p.img==='congre'?' style="object-position:100% 100%"':''}>`:ph(p.n)}</div><div class="bd"><h3>${esc(p.n)}${p.b?'<span class="bzm">BZM</span>':''}</h3><p>${esc(p.d)}</p><div class="wts">${p.f.map(([l,c])=>`<div class="wt">${l?`<b>${esc(l)}</b>`:''}<span>${c.map(x=>`<em>${esc(x)}</em>`).join('')}</span></div>`).join('')}</div><button type="button" class="add" data-add="${esc(p.n)}">Ajouter au panier</button></div></article>`;
+const card=p=>`<article class="card"><div class="pic">${p.img?`<img src="img/${p.img}.jpg" alt="${esc(p.n)}" loading="lazy"${p.fit?' class="fit"':''}${p.img==='congre'?' style="object-position:100% 100%"':''}>`:ph(p.n)}</div><div class="bd"><h3>${esc(p.n)}${p.b?'<span class="bzm">BZM</span>':''}</h3><p>${esc(p.d)}</p><div class="wts">${p.f.map(([l,c])=>`<div class="wt">${l?`<b>${esc(l)}</b>`:''}<span>${c.map(x=>`<em>${esc(x)}</em>`).join('')}</span></div>`).join('')}</div></div></article>`;
 document.getElementById('jump').innerHTML=K.map(([t])=>`<a class="chip" href="#c-${slug(t)}">${esc(t)}<b>${P.filter(p=>p.c===t).length}</b></a>`).join('');
 document.getElementById('shelves').innerHTML=K.map(([t,s])=>{const it=P.filter(p=>p.c===t);return `<section class="shelf" id="c-${slug(t)}"><div class="shead"><h3>${esc(t)}</h3><p>${esc(s)}</p><span>${it.length} produit${it.length>1?'s':''}</span></div><div class="grid">${it.map(card).join('')}</div></section>`}).join('');
 const G=[
@@ -529,67 +468,11 @@ const nref=G.reduce((s,[,it])=>s+it.reduce((a,i)=>a+Math.max(1,(i[1]||[]).length
 document.getElementById('nref').textContent=nref;
 const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const renderG=q=>{q=norm(q.trim());let shown=0;
-  const html=G.map(([t,items],ti)=>{const it=q?items.filter(i=>norm(t+' '+i[0]+' '+(i[1]||[]).join(' ')+' '+(i[2]||'')).includes(q)):items;shown+=it.length;
-    return it.length?`<div class="cat"><h3>${esc(t)}</h3><ul>${it.map(i=>{const [n,c=[],o='',b]=i;return `<li><span class="nm">${esc(n)}${b?'<span class="bzm">BZM</span>':''}</span>${c.length?`<span class="cal">${c.map(x=>`<em>${esc(x)}</em>`).join('')}</span>`:''}${o?`<small>${esc(o)}</small>`:''}<button type="button" class="addg" data-gt="${ti}" data-gi="${items.indexOf(i)}" aria-label="Ajouter ${esc(n)} au panier">+</button></li>`}).join('')}</ul></div>`:''}).join('');
+  const html=G.map(([t,items])=>{const it=q?items.filter(i=>norm(t+' '+i[0]+' '+(i[1]||[]).join(' ')+' '+(i[2]||'')).includes(q)):items;shown+=it.length;
+    return it.length?`<div class="cat"><h3>${esc(t)}</h3><ul>${it.map(([n,c=[],o='',b])=>`<li><span class="nm">${esc(n)}${b?'<span class="bzm">BZM</span>':''}</span>${c.length?`<span class="cal">${c.map(x=>`<em>${esc(x)}</em>`).join('')}</span>`:''}${o?`<small>${esc(o)}</small>`:''}</li>`).join('')}</ul></div>`:''}).join('');
   document.getElementById('cats').innerHTML=html||`<p class="lead">Aucun produit ne correspond à « ${esc(q)} ». Appelez-nous au 02 96 63 66 05 : nous avons peut-être ce qu'il vous faut.</p>`;};
 renderG('');
 document.getElementById('q').addEventListener('input',e=>renderG(e.target.value));
-/* ===== Panier ===== */
-const Pn=window.LFEPanier;
-const $=id=>document.getElementById(id);
-const addDlg=$('addDlg'),cartDlg=$('cartDlg');
-const defUnit=c=>/colis/i.test(c||'')?'colis':'kg';
-let curNom='';
-const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)};
-const refreshFab=()=>{$('fabN').textContent=Pn.count()};
-Pn.onChange(refreshFab);refreshFab();
-
-function openAdd(nom,sizes){
-  curNom=nom;$('addNom').textContent=nom;
-  const sel=$('addCal');
-  if(sizes.length){
-    sel.innerHTML=sizes.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')+'<option value="">Autre calibre (à préciser)</option>';
-    $('addCalBox').hidden=false;$('addNoCal').hidden=true;
-  }else{sel.innerHTML='<option value=""></option>';$('addCalBox').hidden=true;$('addNoCal').hidden=false}
-  $('addUni').value=defUnit(sel.value);$('addQte').value=1;
-  addDlg.showModal();
-}
-$('addCal').addEventListener('change',e=>{$('addUni').value=defUnit(e.target.value)});
-$('addForm').addEventListener('submit',e=>{
-  e.preventDefault();
-  const q=parseFloat($('addQte').value);
-  if(!(q>0)||q>10000){$('addQte').focus();toast('Indiquez une quantité valide');return}
-  Pn.add({produit:curNom,calibre:$('addCalBox').hidden?'':$('addCal').value,quantite:q,unite:$('addUni').value});
-  addDlg.close();toast('Ajouté au panier');
-  const f=$('fab');f.classList.remove('bump');void f.offsetWidth;f.classList.add('bump');
-});
-document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-add]');
-  if(b){const p=P.find(x=>x.n===b.dataset.add);if(p)openAdd(p.n,p.f.flatMap(([l,c])=>c.map(x=>(l?l+' · ':'')+x)));return}
-  const g=e.target.closest('[data-gt]');
-  if(g){const it=G[+g.dataset.gt][1][+g.dataset.gi];if(it)openAdd(it[0],it[1]||[]);return}
-  if(e.target.closest('[data-close]')){const d=e.target.closest('dialog');d&&d.close();return}
-  if(e.target.matches('dialog.pdlg'))e.target.close();   // clic sur le fond
-});
-
-/* tiroir du panier */
-function drawCart(){
-  const L=Pn.get(),box=$('cartLines');
-  $('cartTitle').textContent=L.length?`Mon panier (${L.length} produit${L.length>1?'s':''})`:'Mon panier';
-  box.innerHTML=L.length?L.map((l,i)=>`<div class="cline" data-i="${i}"><div class="nm2">${esc(l.produit)}${l.calibre?`<small>${esc(l.calibre)}</small>`:''}</div><input class="cq" type="number" min="0.1" max="10000" step="0.1" value="${l.quantite}" inputmode="decimal" aria-label="Quantité"><select class="cu" aria-label="Unité">${Pn.unites.map(u=>`<option${u===l.unite?' selected':''}>${u}</option>`).join('')}</select><button class="rm" type="button" aria-label="Retirer ${esc(l.produit)}">×</button></div>`).join(''):'<p class="note">Votre panier est vide. Ajoutez des produits avec le bouton « Ajouter au panier » ou le « + » de la gamme.</p>';
-  $('cartClear').hidden=!L.length;$('cartGo').hidden=!L.length;$('cartNote').hidden=!L.length;
-}
-$('fab').addEventListener('click',()=>{drawCart();cartDlg.showModal()});
-$('cartLines').addEventListener('click',e=>{const r=e.target.closest('.rm');if(!r)return;Pn.remove(+r.closest('.cline').dataset.i);drawCart()});
-$('cartLines').addEventListener('change',e=>{
-  const row=e.target.closest('.cline');if(!row)return;
-  const L=Pn.get(),l=L[+row.dataset.i];if(!l)return;
-  if(e.target.matches('.cq')){const q=parseFloat(e.target.value);if(q>0&&q<=10000)l.quantite=q;else e.target.value=l.quantite}
-  if(e.target.matches('.cu'))l.unite=e.target.value;
-  Pn.set(L);
-});
-$('cartClear').addEventListener('click',()=>{if(confirm('Vider tout le panier ?')){Pn.clear();drawCart()}});
-
 }
 </script>
 </body>
