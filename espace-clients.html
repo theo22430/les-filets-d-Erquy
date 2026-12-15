@@ -352,10 +352,20 @@ $('coursArea').addEventListener('click',async e=>{
 const IMG_EXT=/\.(heic|heif|avif|gif|bmp|tiff?|jfif|pjpeg|jpe?g|png|webp|ico|svg)$/i;
 const isHeic=f=>/image\/hei[cf]/i.test(f.type)||/\.hei[cf]$/i.test(f.name);
 const isImage=f=>f.type.startsWith('image/')||IMG_EXT.test(f.name);
-let heicLib=null;
-function loadHeic(){return heicLib||(heicLib=new Promise((ok,ko)=>{
-  const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
-  s.onload=()=>ok(window.heic2any);s.onerror=()=>{heicLib=null;ko(new Error('Convertisseur HEIC indisponible'))};document.head.appendChild(s)}))}
+/* chargement à la demande des convertisseurs HEIC :
+   heic-to (libheif récent, lit les photos des iPhone actuels) puis heic2any en secours */
+const libCache={};
+function loadLib(url,name){return libCache[url]||(libCache[url]=new Promise((ok,ko)=>{
+  const s=document.createElement('script');s.src=url;
+  s.onload=()=>window[name]?ok(window[name]):ko(new Error(name+' absent'));
+  s.onerror=()=>{delete libCache[url];ko(new Error('Convertisseur HEIC indisponible'))};document.head.appendChild(s)}))}
+async function heicToJpeg(file){
+  let last=null;
+  try{const H=await loadLib('https://cdn.jsdelivr.net/npm/heic-to@1.6.7/dist/iife/heic-to.js','HeicTo');
+    return await H({blob:file,type:'image/jpeg',quality:.9})}catch(e){last=e;console.warn('heic-to',e)}
+  try{const h=await loadLib('https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js','heic2any');
+    const out=await h({blob:file,toType:'image/jpeg',quality:.9});return Array.isArray(out)?out[0]:out}catch(e){last=e;console.warn('heic2any',e)}
+  throw last||new Error('Conversion HEIC impossible')}
 async function toBitmap(blob){
   try{return await createImageBitmap(blob)}catch(e){}
   const url=URL.createObjectURL(blob);
@@ -369,8 +379,7 @@ async function prepare(file){
   if(!isHeic(file)){try{bmp=await toBitmap(file)}catch(e){}}
   if(!bmp&&isHeic(file)){
     try{bmp=await toBitmap(file)}catch(e){} /* Safari lit le HEIC directement */
-    if(!bmp){const h=await loadHeic();const out=await h({blob:file,toType:'image/jpeg',quality:.9});
-      src=Array.isArray(out)?out[0]:out;bmp=await toBitmap(src)}}
+    if(!bmp){try{src=await heicToJpeg(file);bmp=await toBitmap(src)}catch(e){bmp=null}}}
   if(!bmp)throw new Error('Impossible de lire la photo '+file.name+'. Essayez en JPG ou en PDF.');
   const w=bmp.width||bmp.naturalWidth,hh=bmp.height||bmp.naturalHeight,k=Math.min(1,3600/Math.max(w,hh));
   const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(hh*k);
