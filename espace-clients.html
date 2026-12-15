@@ -5,9 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Espace clients – Les Filets d'Erquy</title>
 <link rel="icon" href="logo.png" type="image/png">
+<meta name="theme-color" content="#0a2a4a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Inter:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Inter:wght@400;500;600&display=swap"></noscript>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://heuvzcdgqmmluyrqiopv.supabase.co" crossorigin>
 <style>
+@view-transition{navigation:auto}
+html{background:var(--bg)}
+button,a,select,input,summary{touch-action:manipulation}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#061a2c);--ink:light-dark(#0a2540,#e8f0f7);--navy:#0a2a4a;--navy2:#123c66;--wave:#3f7bb5;--tint:light-dark(#eef4f9,#0b2338);--line:light-dark(#d5e2ee,#1b3a57);--mute:light-dark(#4d6680,#a6bbcf);--card:light-dark(#ffffff,#0a2236);--red:#d43a2f;--ok:light-dark(#1b7a45,#5fd38d)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--tint);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -95,6 +104,7 @@ textarea{min-height:90px;resize:vertical}
   <noscript><div class="card">Cette page demande JavaScript pour fonctionner. Vous pouvez aussi nous appeler au 02 96 63 66 05.</div></noscript>
 
   <!-- Connexion / inscription -->
+  <p id="vLoad" class="mute" role="status" style="padding:24px 0">Chargement de votre espace…</p>
   <section id="vAuth" hidden>
     <div class="card">
       <div class="seg" role="group" aria-label="Choix"><button type="button" id="tLogin" aria-pressed="true">J'ai déjà un compte</button><button type="button" id="tSign" aria-pressed="false">Créer un compte</button></div>
@@ -248,9 +258,19 @@ $('fSign').onsubmit=async e=>{e.preventDefault();hideAll($('sErr'),$('sOk'));
   if(!r.session)show($('sOk'),'Compte créé. Un e-mail de confirmation vient de vous être envoyé : cliquez sur le lien qu’il contient, puis connectez-vous.')};
 
 /* session */
+let busy=false,again=false,started=false,loadedUid=null;
 async function loadUser(){
+  if(busy){again=true;return}
+  busy=true;
+  try{await loadUser2()}finally{busy=false;if(again){again=false;loadUser()}}
+}
+async function loadUser2(){
   const {data:{session}}=await sb.auth.getSession();
+  const uid=session?session.user.id:null;
+  if(started&&uid===loadedUid)return;   // évite de tout recharger quand l'onglet reprend le focus
+  started=true;loadedUid=uid;
   user=session?session.user:null;
+  $('vLoad').hidden=true;
   if(!user){$('vApp').hidden=true;$('vAuth').hidden=false;return}
   const [p,a,sa]=await Promise.all([
     sb.from('profils').select('*').eq('id',user.id).maybeSingle(),
