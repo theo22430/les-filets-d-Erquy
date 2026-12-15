@@ -311,7 +311,9 @@ const sheetHtml=(r,U,today)=>{
 const upForm=seg=>'<form class="fUp" data-seg="'+seg+'" novalidate><div class="g">'+
   '<label>Titre<input class="uTitre" maxlength="120" value="Feuille de cours" required></label>'+
   '<label>Date du cours<input type="date" class="uDate" value="'+parisToday()+'" required></label>'+
-  '<label class="full">Fichier <small>(photo JPG/PNG/WebP ou PDF, 10 Mo maximum, plusieurs possibles)</small><input type="file" class="uFile" accept="image/jpeg,image/png,image/webp,application/pdf" multiple required></label></div>'+
+  '<label class="full">Page 1 <small>(photo JPG/PNG/WebP ou PDF, 25 Mo maximum par fichier)</small><input type="file" class="uFile" accept="image/jpeg,image/png,image/webp,application/pdf"></label>'+
+  '<label class="full">Page 2 <small>(facultatif)</small><input type="file" class="uFile" accept="image/jpeg,image/png,image/webp,application/pdf"></label>'+
+  '<label class="full">Page 3 <small>(facultatif)</small><input type="file" class="uFile" accept="image/jpeg,image/png,image/webp,application/pdf"></label></div>'+
   '<button class="btn" type="submit">Publier pour ce groupe</button><div class="msg err uErr" hidden></div><div class="msg ok uOk" hidden></div></form>';
 
 let coursRows=[];
@@ -349,11 +351,11 @@ $('coursArea').addEventListener('click',async e=>{
 async function prepare(file){
   if(!file.type.startsWith('image/')||file.type==='image/webp'&&file.size<1.5e6)return file;
   try{
-    const bmp=await createImageBitmap(file);const k=Math.min(1,2200/Math.max(bmp.width,bmp.height));
-    if(k===1&&file.size<2.5e6)return file;
+    const bmp=await createImageBitmap(file);const k=Math.min(1,3600/Math.max(bmp.width,bmp.height));
+    if(k===1&&file.size<8e6)return file;
     const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
     const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);
-    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));
+    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));
     return blob?new File([blob],'feuille.jpg',{type:'image/jpeg'}):file;
   }catch(e){return file}}
 
@@ -362,15 +364,15 @@ $('coursArea').addEventListener('submit',async e=>{
   if(!isAdmin)return;
   const seg=f.dataset.seg,q=c=>f.querySelector(c),err=q('.uErr'),ok=q('.uOk'),btn=q('button[type=submit]');
   hideAll(err,ok);
-  const titre=q('.uTitre').value.trim(),date=q('.uDate').value,files=[...q('.uFile').files];
-  if(!titre||!date||!files.length)return show(err,'Titre, date et fichier sont obligatoires.');
+  const titre=q('.uTitre').value.trim(),date=q('.uDate').value,inputs=[...f.querySelectorAll('.uFile')],files=inputs.map(i=>i.files[0]).filter(Boolean);
+  if(!titre||!date||!files.length)return show(err,'Titre, date et au moins la page 1 sont obligatoires.');
   btn.disabled=true;let n=0,fail='';
   try{
     for(const f0 of files){
       const file=await prepare(f0);
       const pdf=file.type==='application/pdf';
       if(!pdf&&!file.type.startsWith('image/'))throw new Error('Format non accepté : '+f0.name);
-      if(file.size>10*1024*1024)throw new Error(f0.name+' dépasse 10 Mo.');
+      if(file.size>25*1024*1024)throw new Error(f0.name+' dépasse 25 Mo.');
       const ext=pdf?'pdf':file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
       const path=seg+'/'+date+'/'+crypto.randomUUID()+'.'+ext;
       const up=await sb.storage.from(BUCKET).upload(path,file,{contentType:file.type,upsert:false});
