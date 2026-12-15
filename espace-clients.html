@@ -327,6 +327,7 @@ async function loadCours(){
   const today=parisToday();
   const list=seg=>{const l=rows.filter(r=>r.segment===seg);return l.length?l.map(r=>sheetHtml(r,U,today)).join(''):'<p class="mute">Aucune feuille de cours déposée pour le moment.</p>'};
   if(isAdmin){
+    setTimeout(()=>loadLib('https://cdn.jsdelivr.net/npm/heic-to@1.6.7/dist/iife/heic-to.js','HeicTo').catch(()=>{}),1500); /* convertisseur prêt avant le choix */
     box.innerHTML=Object.keys(SEG).map(seg=>'<div class="card"><h2>Cours · '+esc(SEG[seg])+'</h2><p class="mute">Visible uniquement par les clients « '+esc(SEG[seg])+' ».</p>'+upForm(seg)+'<div style="margin-top:18px">'+list(seg)+'</div></div>').join('');
   }else if(!profil||!profil.segment){
     box.innerHTML='<div class="card"><h2>Feuilles de cours</h2><p>Aucune feuille de cours n’est encore associée à votre compte. Appelez-nous au 02 96 63 66 05 : nous vous activons la bonne catégorie.</p></div>';
@@ -374,38 +375,55 @@ async function prepare(file){
   if(file.type==='application/pdf'||/\.pdf$/i.test(file.name))return new File([file],file.name,{type:'application/pdf'});
   if(!isImage(file))throw new Error('Format non accepté : '+file.name+' (photo ou PDF uniquement).');
   const web=['image/jpeg','image/png','image/webp'].includes(file.type);
-  if(web&&file.size<15e5)return file; /* déjà légère : envoyée telle quelle */
+  if(web&&file.size<4e5)return file; /* déjà très légère : envoyée telle quelle */
   let src=file,bmp=null;
   if(!isHeic(file)){try{bmp=await toBitmap(file)}catch(e){}}
   if(!bmp&&isHeic(file)){
     try{bmp=await toBitmap(file)}catch(e){} /* Safari lit le HEIC directement */
     if(!bmp){try{src=await heicToJpeg(file);bmp=await toBitmap(src)}catch(e){bmp=null}}}
   if(!bmp)throw new Error('Impossible de lire la photo '+file.name+'. Essayez en JPG ou en PDF.');
-  const w=bmp.width||bmp.naturalWidth,hh=bmp.height||bmp.naturalHeight,k=Math.min(1,2560/Math.max(w,hh)); /* 2560 px : feuille bien lisible, fichier 3 à 5 fois plus léger */
+  const w=bmp.width||bmp.naturalWidth,hh=bmp.height||bmp.naturalHeight,k=Math.min(1,2048/Math.max(w,hh)); /* 2048 px : feuille lisible, fichier très léger */
   const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(hh*k);
   const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);
   if(bmp.close)bmp.close();
-  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));
+  let blob=await new Promise(r=>c.toBlob(r,'image/webp',.82)); /* WebP : ~30 % plus léger que le JPEG */
+  if(!blob||blob.type!=='image/webp')blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.82)); /* Safari : repli JPEG */
   if(!blob)throw new Error('Conversion impossible pour '+file.name+'.');
-  return new File([blob],'feuille.jpg',{type:'image/jpeg'})}
+  const webp=blob.type==='image/webp';
+  return new File([blob],webp?'feuille.webp':'feuille.jpg',{type:webp?'image/webp':'image/jpeg'})}
 
-/* préparation en arrière-plan : la photo est convertie et compressée dès qu'on la choisit,
-   pendant qu'on remplit le reste ; au clic sur « Publier » elle est déjà prête */
+/* envoi anticipé : dès qu'une photo est choisie, elle est préparée PUIS envoyée en arrière-plan.
+   Au clic sur « Publier », il ne reste qu'à l'enregistrer : publication quasi instantanée. */
 const preps=new WeakMap();
-function prepFor(input){
-  const file=input.files[0];let p=preps.get(input);
-  if(!p||p.file!==file){p={file,promise:prepare(file)};p.promise.catch(()=>{});preps.set(input,p)}
-  return p.promise}
+function startPrep(input){
+  const file=input.files[0],f=input.closest('.fUp');
+  const old=preps.get(input);if(old&&old.file===file)return old;
+  if(old)dropPrep(old);
+  if(!file){preps.delete(input);return null}
+  const seg=f.dataset.seg,date=f.querySelector('.uDate').value||parisToday(),st=input.parentElement.querySelector('.uSt');
+  const say=t=>{if(input.files[0]===file&&st)st.textContent=t};
+  const p={file};
+  p.promise=(async()=>{
+    say(' ⏳ Préparation…');
+    const ready=await prepare(file);
+    if(ready.size>25*1024*1024)throw new Error(file.name+' dépasse 25 Mo.');
+    const pdf=ready.type==='application/pdf';
+    const ext=pdf?'pdf':ready.type==='image/png'?'png':ready.type==='image/webp'?'webp':'jpg';
+    const path=seg+'/'+date+'/'+crypto.randomUUID()+'.'+ext;
+    say(' ⏫ Envoi ('+Math.max(1,Math.round(ready.size/1024))+' Ko)…');
+    const up=await sb.storage.from(BUCKET).upload(path,ready,{contentType:ready.type,upsert:false,cacheControl:'86400'});
+    if(up.error)throw up.error;
+    p.path=path;say(' ✓ Prête ('+Math.max(1,Math.round(ready.size/1024))+' Ko) — cliquez sur Publier');
+    return {path,pdf}})();
+  p.promise.catch(x=>say(' ⚠ '+((x&&x.message)||'Photo illisible')));
+  preps.set(input,p);return p}
+function dropPrep(p){p.dropped=true;p.promise.then(r=>{if(!p.used)sb.storage.from(BUCKET).remove([r.path])},()=>{})}
 const HEIC_URL='https://cdn.jsdelivr.net/npm/heic-to@1.6.7/dist/iife/heic-to.js';
-$('coursArea').addEventListener('pointerdown',e=>{ /* précharge le convertisseur pendant le choix de la photo */
-  if(e.target.closest('.uFile'))loadLib(HEIC_URL,'HeicTo').catch(()=>{})});
+$('coursArea').addEventListener('pointerdown',e=>{if(e.target.closest('.uFile'))loadLib(HEIC_URL,'HeicTo').catch(()=>{})});
 $('coursArea').addEventListener('change',e=>{
   const input=e.target.closest('.uFile');if(!input)return;
-  const st=input.parentElement.querySelector('.uSt');if(!st)return;
-  if(!input.files[0]){st.textContent='';return}
-  const file=input.files[0];st.textContent=' ⏳ Préparation de la photo…';
-  prepFor(input).then(out=>{if(input.files[0]===file)st.textContent=' ✓ Prête ('+Math.max(1,Math.round(out.size/1024))+' Ko)'},
-    x=>{if(input.files[0]===file)st.textContent=' ⚠ '+((x&&x.message)||'Photo illisible')})});
+  const st=input.parentElement.querySelector('.uSt');if(st&&!input.files[0])st.textContent='';
+  startPrep(input)});
 
 $('coursArea').addEventListener('submit',async e=>{
   const f=e.target.closest('.fUp');if(!f)return;e.preventDefault();
@@ -416,20 +434,13 @@ $('coursArea').addEventListener('submit',async e=>{
   if(!titre||!date||!files.length)return show(err,'Titre, date et au moins la page 1 sont obligatoires.');
   btn.disabled=true;const btnTxt=btn.textContent;btn.textContent='Envoi en cours…';let n=0,fail='';
   try{
-    /* photos déjà préparées en arrière-plan dès leur sélection ; toutes envoyées en même temps */
+    /* photos déjà préparées et envoyées en arrière-plan : on attend seulement celles encore en cours */
     const sel=inputs.filter(i=>i.files[0]);
-    const ready=await Promise.all(sel.map(i=>prepFor(i)));
-    ready.forEach((file,i)=>{if(file.size>25*1024*1024)throw new Error(sel[i].files[0].name+' dépasse 25 Mo.')});
-    const sent=await Promise.allSettled(ready.map(async file=>{
-      const pdf=file.type==='application/pdf';
-      const ext=pdf?'pdf':file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
-      const path=seg+'/'+date+'/'+crypto.randomUUID()+'.'+ext;
-      const up=await sb.storage.from(BUCKET).upload(path,file,{contentType:file.type,upsert:false});
-      if(up.error)throw up.error;
-      return {path,pdf}}));
-    /* enregistrement dans l'ordre des pages */
+    const jobs=sel.map(i=>startPrep(i));
+    const sent=await Promise.allSettled(jobs.map(j=>j.promise));
     for(let i=0;i<sent.length;i++){
       const r=sent[i];if(r.status!=='fulfilled'){fail=(r.reason&&r.reason.message)||'Échec de l’envoi.';continue}
+      jobs[i].used=true;
       const ins=await sb.from('feuilles_cours').insert({segment:seg,titre:files.length>1?titre+' ('+(i+1)+')':titre,date_cours:date,chemin:r.value.path,type_fichier:r.value.pdf?'pdf':'image'});
       if(ins.error){await sb.storage.from(BUCKET).remove([r.value.path]);fail=ins.error.message;continue}
       n++}
