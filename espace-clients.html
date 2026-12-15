@@ -49,6 +49,17 @@ main{max-width:1100px;margin:0 auto;padding:28px max(5vw,16px) 72px}
 form .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 16px;margin-bottom:14px}
 label{display:block;font:600 14px Inter,sans-serif}
 label small{font-weight:400;color:var(--mute)}
+.lbl{display:block;font:600 14px Inter,sans-serif;margin-bottom:6px}.lbl small{font-weight:400;color:var(--mute)}
+.drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:110px;padding:16px;border:2px dashed var(--line);border-radius:12px;background:var(--tint);text-align:center;cursor:pointer}
+.drop:hover,.drop.over{border-color:var(--wave)}
+.drop b{font:700 16px Montserrat,sans-serif}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.uList{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.uList li{display:flex;align-items:center;gap:10px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;font:14px Inter,sans-serif}
+.uList img,.uList .pdf{width:48px;height:48px;object-fit:cover;border-radius:6px;flex:none;background:var(--tint);display:grid;place-items:center;font-weight:700;font-size:12px}
+.uList .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uList .st{color:var(--mute);font-size:13px;white-space:nowrap}
+.uList button{border:0;background:transparent;color:var(--red);font-size:20px;cursor:pointer;padding:4px 8px}
 input,select,textarea{width:100%;margin-top:5px;min-height:46px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px Inter,sans-serif}
 textarea{min-height:90px;resize:vertical}
 .full{grid-column:1/-1}
@@ -311,9 +322,9 @@ const sheetHtml=(r,U,today)=>{
 const upForm=seg=>'<form class="fUp" data-seg="'+seg+'" novalidate><div class="g">'+
   '<label>Titre<input class="uTitre" maxlength="120" value="Feuille de cours" required></label>'+
   '<label>Date du cours<input type="date" class="uDate" value="'+parisToday()+'" required></label>'+
-  '<label class="full">Page 1 <small>(photo de tout format, iPhone HEIC compris, ou PDF · 25 Mo maximum par fichier)</small><input type="file" class="uFile" accept="image/*,.heic,.heif,.avif,.tif,.tiff,.bmp,.gif,application/pdf"><small class="uSt"></small></label>'+
-  '<label class="full">Page 2 <small>(facultatif)</small><input type="file" class="uFile" accept="image/*,.heic,.heif,.avif,.tif,.tiff,.bmp,.gif,application/pdf"><small class="uSt"></small></label>'+
-  '<label class="full">Page 3 <small>(facultatif)</small><input type="file" class="uFile" accept="image/*,.heic,.heif,.avif,.tif,.tiff,.bmp,.gif,application/pdf"><small class="uSt"></small></label></div>'+
+  '<div class="full"><span class="lbl">Photos de la feuille <small>(une ou plusieurs · photo de tout format, iPhone HEIC compris, ou PDF · 25 Mo maximum par fichier)</small></span>'+
+  '<label class="drop"><input type="file" class="uFile" multiple accept="image/*,.heic,.heif,.avif,.tif,.tiff,.bmp,.gif,application/pdf"><b>＋ Ajouter des photos</b><small>Touchez pour choisir, ou glissez-les ici. Vous pouvez en ajouter plusieurs fois.</small></label>'+
+  '<ol class="uList"></ol></div></div>'+
   '<button class="btn" type="submit">Publier pour ce groupe</button><div class="msg err uErr" hidden></div><div class="msg ok uOk" hidden></div></form>';
 
 let coursRows=[];
@@ -392,56 +403,62 @@ async function prepare(file){
   const webp=blob.type==='image/webp';
   return new File([blob],webp?'feuille.webp':'feuille.jpg',{type:webp?'image/webp':'image/jpeg'})}
 
-/* envoi anticipé : dès qu'une photo est choisie, elle est préparée PUIS envoyée en arrière-plan.
-   Au clic sur « Publier », il ne reste qu'à l'enregistrer : publication quasi instantanée. */
-const preps=new WeakMap();
-function startPrep(input){
-  const file=input.files[0],f=input.closest('.fUp');
-  const old=preps.get(input);if(old&&old.file===file)return old;
-  if(old)dropPrep(old);
-  if(!file){preps.delete(input);return null}
-  const seg=f.dataset.seg,date=f.querySelector('.uDate').value||parisToday(),st=input.parentElement.querySelector('.uSt');
-  const say=t=>{if(input.files[0]===file&&st)st.textContent=t};
-  const p={file};
-  p.promise=(async()=>{
-    say(' ⏳ Préparation…');
-    const ready=await prepare(file);
-    if(ready.size>25*1024*1024)throw new Error(file.name+' dépasse 25 Mo.');
-    const pdf=ready.type==='application/pdf';
-    const ext=pdf?'pdf':ready.type==='image/png'?'png':ready.type==='image/webp'?'webp':'jpg';
-    const path=seg+'/'+date+'/'+crypto.randomUUID()+'.'+ext;
-    say(' ⏫ Envoi ('+Math.max(1,Math.round(ready.size/1024))+' Ko)…');
-    const up=await sb.storage.from(BUCKET).upload(path,ready,{contentType:ready.type,upsert:false,cacheControl:'86400'});
-    if(up.error)throw up.error;
-    p.path=path;say(' ✓ Prête ('+Math.max(1,Math.round(ready.size/1024))+' Ko) — cliquez sur Publier');
-    return {path,pdf}})();
-  p.promise.catch(x=>say(' ⚠ '+((x&&x.message)||'Photo illisible')));
-  preps.set(input,p);return p}
-function dropPrep(p){p.dropped=true;p.promise.then(r=>{if(!p.used)sb.storage.from(BUCKET).remove([r.path])},()=>{})}
+/* zone de dépôt unique, plusieurs photos : chaque photo ajoutée est préparée PUIS envoyée
+   en arrière-plan aussitôt. Au clic sur « Publier », il ne reste qu'à l'enregistrer. */
+const queues=new WeakMap(); /* formulaire -> liste ordonnée des photos */
+const queueOf=f=>{let q=queues.get(f);if(!q){q=[];queues.set(f,q)}return q};
+function addFiles(form,fileList){
+  const q=queueOf(form),ul=form.querySelector('.uList'),seg=form.dataset.seg,date=form.querySelector('.uDate').value||parisToday();
+  for(const file of fileList){
+    const li=document.createElement('li');
+    const isPdf=file.type==='application/pdf'||/\.pdf$/i.test(file.name);
+    const th=isPdf?Object.assign(document.createElement('span'),{className:'pdf',textContent:'PDF'}):document.createElement('img');
+    const nm=Object.assign(document.createElement('span'),{className:'nm',textContent:file.name});
+    const st=Object.assign(document.createElement('span'),{className:'st',textContent:'⏳ Préparation…'});
+    const rm=Object.assign(document.createElement('button'),{type:'button',title:'Retirer cette photo',textContent:'×'});
+    li.append(th,nm,st,rm);ul.append(li);
+    const job={file,li};q.push(job);
+    rm.onclick=()=>{job.removed=true;q.splice(q.indexOf(job),1);li.remove();
+      job.promise.then(r=>{if(!job.used)sb.storage.from(BUCKET).remove([r.path])},()=>{})};
+    job.promise=(async()=>{
+      const ready=await prepare(file);
+      if(!isPdf){const u=URL.createObjectURL(ready);th.src=u;th.onload=()=>URL.revokeObjectURL(u)}
+      if(ready.size>25*1024*1024)throw new Error(file.name+' dépasse 25 Mo.');
+      const pdf=ready.type==='application/pdf';
+      const ext=pdf?'pdf':ready.type==='image/png'?'png':ready.type==='image/webp'?'webp':'jpg';
+      const path=seg+'/'+date+'/'+crypto.randomUUID()+'.'+ext,ko=Math.max(1,Math.round(ready.size/1024));
+      st.textContent='⏫ Envoi ('+ko+' Ko)…';
+      const up=await sb.storage.from(BUCKET).upload(path,ready,{contentType:ready.type,upsert:false,cacheControl:'86400'});
+      if(up.error)throw up.error;
+      st.textContent='✓ Prête ('+ko+' Ko)';
+      return {path,pdf}})();
+    job.promise.catch(x=>{st.textContent='⚠ '+((x&&x.message)||'Photo illisible');st.style.color='var(--red)'});
+  }}
 const HEIC_URL='https://cdn.jsdelivr.net/npm/heic-to@1.6.7/dist/iife/heic-to.js';
 $('coursArea').addEventListener('pointerdown',e=>{if(e.target.closest('.uFile'))loadLib(HEIC_URL,'HeicTo').catch(()=>{})});
 $('coursArea').addEventListener('change',e=>{
-  const input=e.target.closest('.uFile');if(!input)return;
-  const st=input.parentElement.querySelector('.uSt');if(st&&!input.files[0])st.textContent='';
-  startPrep(input)});
+  const input=e.target.closest('.uFile');if(!input||!input.files.length)return;
+  addFiles(input.closest('.fUp'),[...input.files]);input.value=''});
+for(const ev of ['dragenter','dragover'])$('coursArea').addEventListener(ev,e=>{const d=e.target.closest('.drop');if(d){e.preventDefault();d.classList.add('over')}});
+for(const ev of ['dragleave','drop'])$('coursArea').addEventListener(ev,e=>{const d=e.target.closest('.drop');if(d)d.classList.remove('over')});
+$('coursArea').addEventListener('drop',e=>{const d=e.target.closest('.drop');if(!d)return;e.preventDefault();
+  if(e.dataTransfer&&e.dataTransfer.files.length)addFiles(d.closest('.fUp'),[...e.dataTransfer.files])});
 
 $('coursArea').addEventListener('submit',async e=>{
   const f=e.target.closest('.fUp');if(!f)return;e.preventDefault();
   if(!isAdmin)return;
   const seg=f.dataset.seg,q=c=>f.querySelector(c),err=q('.uErr'),ok=q('.uOk'),btn=q('button[type=submit]');
   hideAll(err,ok);
-  const titre=q('.uTitre').value.trim(),date=q('.uDate').value,inputs=[...f.querySelectorAll('.uFile')],files=inputs.map(i=>i.files[0]).filter(Boolean);
-  if(!titre||!date||!files.length)return show(err,'Titre, date et au moins la page 1 sont obligatoires.');
+  const titre=q('.uTitre').value.trim(),date=q('.uDate').value,jobs=[...queueOf(f)];
+  if(!titre||!date||!jobs.length)return show(err,'Titre, date et au moins une photo sont obligatoires.');
   btn.disabled=true;const btnTxt=btn.textContent;btn.textContent='Envoi en cours…';let n=0,fail='';
   try{
     /* photos déjà préparées et envoyées en arrière-plan : on attend seulement celles encore en cours */
-    const sel=inputs.filter(i=>i.files[0]);
-    const jobs=sel.map(i=>startPrep(i));
     const sent=await Promise.allSettled(jobs.map(j=>j.promise));
     for(let i=0;i<sent.length;i++){
       const r=sent[i];if(r.status!=='fulfilled'){fail=(r.reason&&r.reason.message)||'Échec de l’envoi.';continue}
       jobs[i].used=true;
-      const ins=await sb.from('feuilles_cours').insert({segment:seg,titre:files.length>1?titre+' ('+(i+1)+')':titre,date_cours:date,chemin:r.value.path,type_fichier:r.value.pdf?'pdf':'image'});
+      const ins=await sb.from('feuilles_cours').insert({segment:seg,titre:jobs.length>1?titre+' ('+(i+1)+')':titre,date_cours:date,chemin:r.value.path,type_fichier:r.value.pdf?'pdf':'image'});
       if(ins.error){await sb.storage.from(BUCKET).remove([r.value.path]);fail=ins.error.message;continue}
       n++}
   }catch(x){fail=(x&&x.message)||'Échec de l’envoi.'}
