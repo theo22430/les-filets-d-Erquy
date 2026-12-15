@@ -146,7 +146,7 @@ textarea{min-height:90px;resize:vertical}
     <div class="bar">
       <div><h2 style="margin:0" id="hello">Bonjour</h2><div class="mute" id="who"></div></div>
       <div class="tabs">
-        <div class="seg" role="group" aria-label="Sections"><button type="button" data-tab="cours" aria-pressed="true">Feuilles de cours</button><button type="button" data-tab="new" aria-pressed="false">Commander</button><button type="button" data-tab="mine" aria-pressed="false">Mes commandes</button><button type="button" data-tab="admin" aria-pressed="false" id="tAdmin" hidden>Gestion des commandes</button><button type="button" data-tab="comptes" aria-pressed="false" id="tComptes" hidden>Comptes clients</button></div>
+        <div class="seg" role="group" aria-label="Sections"><button type="button" data-tab="cours" aria-pressed="true">Feuilles de cours</button><button type="button" data-tab="new" aria-pressed="false">Commander</button><button type="button" data-tab="mine" aria-pressed="false">Mes commandes</button><button type="button" data-tab="admin" aria-pressed="false" id="tAdmin" hidden>Gestion des commandes</button><button type="button" data-tab="comptes" aria-pressed="false" id="tComptes" hidden>Comptes clients</button><button type="button" data-tab="droits" aria-pressed="false" id="tDroits" hidden>Droits administrateur</button></div>
         <button class="btn ghost sm" id="logout" type="button">Me déconnecter</button>
       </div>
     </div>
@@ -176,6 +176,7 @@ textarea{min-height:90px;resize:vertical}
     <div id="pMine" class="card" hidden><h2>Mes commandes</h2><div id="mineList"></div></div>
     <div id="pAdmin" class="card" hidden><h2>Toutes les commandes</h2><div id="adminList"></div></div>
     <div id="pComptes" class="card" hidden><h2>Comptes clients</h2><p class="mute">Chaque client voit uniquement la feuille de cours de sa catégorie. La catégorie est choisie à l'inscription : vérifiez-la ici et corrigez-la si besoin.</p><div id="comptesList"></div></div>
+    <div id="pDroits" class="card" hidden><h2>Droits administrateur</h2><p class="mute">Réservé à votre compte. Un administrateur peut déposer les feuilles de cours, gérer les commandes et modifier la catégorie des comptes. Vous pouvez donner ou retirer ce droit à n'importe quel compte (les comptes qui ne se sont pas encore connectés n'ont pas de date).</p><div id="droitsList"></div></div>
     </section>
 </main>
 <p style="text-align:center;font-size:14px;margin:0;padding:18px 5vw 28px"><a href="mentions-legales.html">Mentions légales</a> · <a href="conditions-generales-de-vente.html">Conditions générales de vente</a> · <a href="politique-de-confidentialite.html">Confidentialité et cookies</a></p>
@@ -190,7 +191,7 @@ const ACT={'Restaurant':'restaurants','Restaurant à Paris':'restaurants-paris',
 const SEG={'restaurants':'Restaurants','restaurants-paris':'Restaurants à Paris','poissonneries':'Poissonneries','grandes-surfaces':'Grandes surfaces, boucheries, traiteurs, Ehpad et cantines','particuliers':'Particuliers'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sb=window.supabase.createClient(SB_URL,SB_KEY);
-let user=null,profil=null,isAdmin=false,typeCompte='particulier';
+let user=null,profil=null,isAdmin=false,isSuper=false,typeCompte='particulier';
 const show=(el,msg)=>{el.textContent=msg;el.hidden=!msg};
 const hideAll=(...els)=>els.forEach(e=>e.hidden=true);
 const pressed=(btns,on)=>btns.forEach(b=>b.setAttribute('aria-pressed',b===on?'true':'false'));
@@ -251,14 +252,15 @@ async function loadUser(){
   const {data:{session}}=await sb.auth.getSession();
   user=session?session.user:null;
   if(!user){$('vApp').hidden=true;$('vAuth').hidden=false;return}
-  const [p,a]=await Promise.all([
+  const [p,a,sa]=await Promise.all([
     sb.from('profils').select('*').eq('id',user.id).maybeSingle(),
-    sb.from('admins').select('user_id').eq('user_id',user.id).maybeSingle()]);
-  profil=p.data;isAdmin=!!a.data;
+    sb.from('admins').select('user_id').eq('user_id',user.id).maybeSingle(),
+    sb.from('super_admins').select('user_id').eq('user_id',user.id).maybeSingle()]);
+  profil=p.data;isAdmin=!!a.data;isSuper=!!sa.data&&isAdmin;
   $('vAuth').hidden=true;$('vApp').hidden=false;
   $('hello').textContent='Bonjour '+(profil?profil.prenom:'');
   $('who').textContent=profil?(profil.type_compte==='pro'?'Compte professionnel · '+(profil.societe||''):'Compte particulier')+' · '+profil.email:user.email;
-  $('tAdmin').hidden=!isAdmin;$('tComptes').hidden=!isAdmin;
+  $('tAdmin').hidden=!isAdmin;$('tComptes').hidden=!isAdmin;$('tDroits').hidden=!isSuper;
   if(profil&&!$('cAdr').value)$('cAdr').value=[profil.adresse,profil.code_postal+' '+profil.ville].join(', ');
   if(!$('lines').children.length)addLine();
   loadCours();
@@ -271,8 +273,8 @@ const addDays=(iso,n)=>{const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTC
 /* onglets */
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
   const t=b.dataset.tab;pressed([...document.querySelectorAll('[data-tab]')],b);
-  $('pCours').hidden=t!=='cours';$('pNew').hidden=t!=='new';$('pMine').hidden=t!=='mine';$('pAdmin').hidden=t!=='admin';$('pComptes').hidden=t!=='comptes';
-  if(t==='mine')loadMine();if(t==='admin')loadAdmin();if(t==='comptes')loadComptes()});
+  $('pCours').hidden=t!=='cours';$('pNew').hidden=t!=='new';$('pMine').hidden=t!=='mine';$('pAdmin').hidden=t!=='admin';$('pComptes').hidden=t!=='comptes';$('pDroits').hidden=t!=='droits'||!isSuper;
+  if(t==='mine')loadMine();if(t==='admin')loadAdmin();if(t==='comptes')loadComptes();if(t==='droits'&&isSuper)loadDroits()});
 
 /* feuilles de cours */
 const BUCKET='cours';
@@ -374,6 +376,23 @@ async function loadComptes(){
   box.querySelectorAll('[data-seg-user]').forEach(sel=>sel.onchange=async()=>{
     const r=await sb.from('profils').update({segment:sel.value||null}).eq('id',sel.dataset.segUser);
     if(r.error){alert('Modification impossible.');loadComptes()}})}
+
+async function loadDroits(){
+  const box=$('droitsList');box.textContent='Chargement…';
+  const {data,error}=await sb.rpc('liste_comptes_droits');
+  if(error){box.textContent='Impossible de charger les comptes.';return}
+  const fmt=d=>d?new Date(d).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'jamais connecté';
+  box.innerHTML=data.map(c=>'<div class="cmd"><header><h3>'+esc(((c.prenom||'')+' '+(c.nom||'')).trim()||c.email)+'</h3><span class="st">'+(c.est_super?'Compte principal':c.est_admin?'Administrateur':'Client')+'</span></header>'+
+    '<div class="mute">'+esc(c.email)+(c.societe?' · '+esc(c.societe):'')+' · dernière connexion : '+esc(fmt(c.derniere_connexion))+'</div>'+
+    (c.est_super?'<p class="mute" style="margin:8px 0 0">Les droits du compte principal ne peuvent pas être retirés.</p>':
+    '<div class="row" style="margin-top:8px"><button class="btn ghost sm" type="button" data-droit="'+esc(c.id)+'" data-val="'+(c.est_admin?'0':'1')+'" data-mail="'+esc(c.email)+'">'+(c.est_admin?'Retirer les droits administrateur':'Donner les droits administrateur')+'</button></div>')+'</div>').join('')||'<p class="mute">Aucun compte.</p>';
+  box.querySelectorAll('[data-droit]').forEach(b=>b.onclick=async()=>{
+    const donner=b.dataset.val==='1';
+    if(!confirm((donner?'Donner':'Retirer')+' les droits administrateur à '+b.dataset.mail+' ?'))return;
+    b.disabled=true;
+    const r=await sb.rpc('definir_admin',{p_user:b.dataset.droit,p_admin:donner});
+    if(r.error)alert('Modification impossible : '+r.error.message);
+    loadDroits()})}
 
 /* jours ouvrés : lundi au vendredi, hors jours fériés français */
 const paques=y=>{const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return Date.UTC(y,mo-1,da)};
