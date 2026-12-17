@@ -130,6 +130,9 @@ textarea{min-height:110px;resize:vertical}
 .cal em{font-style:normal;font-size:13px;background:var(--tint);border-radius:5px;padding:1px 7px;white-space:nowrap}
 .cat li small{flex-basis:100%;line-height:1.35;color:var(--mute);font-size:13px}
 .gamme{background:var(--tint)}
+.criee{padding:0 max(5vw,16px) clamp(24px,3vw,40px)}
+.criee p{margin:0;padding:16px 20px;border-left:4px solid var(--wave);background:var(--card);border-radius:6px;box-shadow:0 0 0 1px var(--line) inset;font-size:16px;line-height:1.5}
+.criee b{color:var(--wave)}
 .pros .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(28px,4vw,60px);align-items:start}
 .who{display:grid;gap:10px;margin-top:22px}
 .who div{border-left:4px solid var(--navy);padding:4px 0 4px 14px}
@@ -246,6 +249,12 @@ nav ul{gap:0 14px;font-size:15px}
     <div id="shelves"></div>
   </div>
 </section>
+
+<aside class="criee" aria-label="Arrivage du jour">
+  <div class="wrap">
+    <p><b>Selon la criée du matin.</b> Nos poissons dépendent chaque jour de ce qui est débarqué et vendu à la criée le matin : les espèces et quantités disponibles peuvent donc varier d'un jour à l'autre.</p>
+  </div>
+</aside>
 
 <section class="band gamme" id="gamme">
   <div class="wrap">
