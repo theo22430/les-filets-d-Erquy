@@ -147,10 +147,12 @@ textarea{min-height:110px;resize:vertical}
 .offer li::before{content:"";position:absolute;left:0;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--wave)}
 .pros-sub{margin:34px 0 0;font:800 20px/1.2 Montserrat,sans-serif}
 .how{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:14px;counter-reset:h}
-.how li{counter-increment:h;display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;align-items:start}
-.how li::before{content:counter(h);grid-row:span 2;width:40px;height:40px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font:800 17px Montserrat,sans-serif}
-.how b{font-family:Montserrat,sans-serif;font-size:16px}
-.how span{color:var(--mute);font-size:15px}
+.how li{counter-increment:h;position:relative;padding-left:52px;min-height:40px}
+.how li::before{content:counter(h);position:absolute;left:0;top:0;width:40px;height:40px;border-radius:50%;background:var(--wave);color:#fff;display:grid;place-items:center;font:800 17px Montserrat,sans-serif}
+.how b{display:block;font-family:Montserrat,sans-serif;font-size:16px;margin:8px 0 4px}
+.how span{display:block;color:var(--mute);font-size:15px}
+.pros .btn.navy{background:var(--wave)}
+.pros .btn.navy:hover{background:var(--navy2)}
 .also{margin:14px 0 0;font-size:14px;color:var(--mute)}
 .team{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px;margin-top:24px}
 .team div{background:var(--navy);color:#fff;border-radius:14px;padding:14px 16px}
