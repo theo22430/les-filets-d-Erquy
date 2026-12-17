@@ -165,9 +165,15 @@ label{display:grid;gap:6px;font-weight:600;font-size:15px}
 .out.show{display:block}
 .out pre{white-space:pre-wrap;font:14px/1.5 Inter,sans-serif;margin:8px 0 12px}
 footer{background:var(--navy);color:#cfe0f0;position:relative;overflow:hidden;padding-bottom:150px}
-footer .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:26px;position:relative;z-index:1}
+footer .wrap{display:flex;flex-wrap:wrap;gap:26px;position:relative;z-index:1}
 footer h3{color:#fff;font-size:17px;margin-bottom:8px}
 footer p{margin:0 0 6px}
+footer .wrap>div{flex:1 1 210px}
+footer .wrap>div.fteam{flex:1 1 auto}
+.fteam p{margin:0 0 10px}
+.fteam .tl{display:flex;gap:12px;justify-content:space-between;white-space:nowrap}
+.fteam .tl b{color:#fff;font-weight:600}
+.fteam small{display:block;font-size:12px;color:#9cc2e6}
 .nowrap{white-space:nowrap}
 @media(max-width:860px){
 .hero{grid-template-columns:minmax(0,1fr)}
@@ -328,7 +334,7 @@ nav ul{gap:0 14px;font-size:15px}
   <div class="wrap">
     <div><img src="logo.png" width="76" height="76" alt="Logo Les Filets d'Erquy" style="margin-bottom:12px"><h3>Les Filets d'Erquy</h3><p>Port de pêche</p><p>22430 Erquy</p></div>
     <div><h3>Nous joindre</h3><p class="nowrap">02 96 63 66 05</p><p><a href="mailto:erquy@filetsderquy.fr">erquy@filetsderquy.fr</a></p></div>
-    <div><h3>L'équipe</h3><p>Dimitri CATHERINE (Gérant de Site) <span class="nowrap">06 08 74 95 53</span></p><p>Ronan GUIARD (Cadre Commercial) <span class="nowrap">07 88 30 82 41</span></p><p>Géraldine LAHAY (Assistante Commerciale) <span class="nowrap">06 80 16 97 62</span></p><p>Théo BRÉCHARD (Alternant Commercial) <span class="nowrap">06 10 40 90 59</span></p></div>
+    <div class="fteam"><h3>L'équipe</h3><p><span class="tl"><b>Dimitri CATHERINE</b><span>06 08 74 95 53</span></span><small>Gérant de Site</small></p><p><span class="tl"><b>Ronan GUIARD</b><span>07 88 30 82 41</span></span><small>Cadre Commercial</small></p><p><span class="tl"><b>Géraldine LAHAY</b><span>06 80 16 97 62</span></span><small>Assistante Commerciale</small></p><p><span class="tl"><b>Théo BRÉCHARD</b><span>06 10 40 90 59</span></span><small>Alternant Commercial</small></p></div>
     <div><h3>Labels</h3><p>Breizh Mer (BZM) : produits de la mer bretons, sur les références marquées BZM.</p><p>Pavillon France</p></div>
   </div>
   <p class="legal" style="position:relative;margin:28px auto 0;max-width:1240px;font-size:14px;opacity:.85"><a href="mentions-legales.html">Mentions légales</a> · <a href="conditions-generales-de-vente.html">Conditions générales de vente</a> · <a href="politique-de-confidentialite.html">Confidentialité et cookies</a></p>
