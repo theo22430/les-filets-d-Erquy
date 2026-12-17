@@ -138,6 +138,20 @@ textarea{min-height:110px;resize:vertical}
 .who div{border-left:4px solid var(--navy);padding:4px 0 4px 14px}
 :root[data-theme=dark] .who div{border-color:var(--wave)}
 .who b{display:block;font-family:Montserrat,sans-serif}
+.offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px;margin-top:24px}
+.offer{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--wave);border-radius:14px;padding:18px 20px}
+.offer h3{margin:0;font:800 20px/1.2 Montserrat,sans-serif}
+.offer p{margin:6px 0 12px;color:var(--mute);font-size:15px}
+.offer ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.offer li{position:relative;padding-left:18px;font-size:15px}
+.offer li::before{content:"";position:absolute;left:0;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--wave)}
+.pros-sub{margin:34px 0 0;font:800 20px/1.2 Montserrat,sans-serif}
+.how{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:14px;counter-reset:h}
+.how li{counter-increment:h;display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;align-items:start}
+.how li::before{content:counter(h);grid-row:span 2;width:40px;height:40px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font:800 17px Montserrat,sans-serif}
+.how b{font-family:Montserrat,sans-serif;font-size:16px}
+.how span{color:var(--mute);font-size:15px}
+.also{margin:14px 0 0;font-size:14px;color:var(--mute)}
 .team{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px;margin-top:24px}
 .team div{background:var(--navy);color:#fff;border-radius:14px;padding:14px 16px}
 .team b{display:block;font:800 18px/1.2 Montserrat,sans-serif}
@@ -271,14 +285,33 @@ nav ul{gap:0 14px;font-size:15px}
   <div class="wrap">
     <div>
       <h2>Restaurateurs, hôteliers, poissonniers</h2>
-      <p class="lead" style="margin-top:14px">Faites votre commande depuis votre compte client. Pour plus de renseignements, appelez les numéros ci-dessous.</p>
-      <p class="lead" style="margin-top:8px">Vous pouvez aussi recevoir nos cours de prix, mis à jour tous les jours, en créant gratuitement votre compte dans l'espace clients.</p>
-      <p style="margin:16px 0 0"><a class="btn navy" href="espace-clients.html">Créer mon compte / Espace clients</a></p>
-      <div class="who">
-        <div><b>Restaurants</b>Filets faits main, dos, noix de Saint-Jacques BZH, poissons nobles.</div>
-        <div><b>Hôtels</b>Crustacés, huîtres, coquillages et poissons pour vos cartes et événements.</div>
-        <div><b>Poissonneries</b>Poisson entier par calibre, coquillages, saurisserie et céphalopodes.</div>
+      <p class="lead" style="margin-top:14px">Nous préparons chaque jour votre poisson selon votre métier, au prix de notre cours du jour.</p>
+      <div class="offers">
+        <article class="offer">
+          <h3>Restaurants</h3>
+          <p>Des produits prêts à cuisiner pour votre carte.</p>
+          <ul><li>Filets faits main, avec ou sans peau, sans arêtes</li><li>Dos de poisson</li><li>Noix de Saint-Jacques BZH</li><li>Poissons nobles</li></ul>
+        </article>
+        <article class="offer">
+          <h3>Hôtels</h3>
+          <p>De quoi composer vos cartes et vos événements.</p>
+          <ul><li>Crustacés</li><li>Huîtres et coquillages</li><li>Poissons</li></ul>
+        </article>
+        <article class="offer">
+          <h3>Poissonneries</h3>
+          <p>Un étal complet, au calibre qu'il vous faut.</p>
+          <ul><li>Poisson entier par calibre</li><li>Coquillages</li><li>Saurisserie</li><li>Céphalopodes</li></ul>
+        </article>
       </div>
+      <h3 class="pros-sub">Comment ça marche</h3>
+      <ol class="how">
+        <li><b>Créez votre compte</b><span>Gratuitement, dans l'espace clients, en indiquant votre activité.</span></li>
+        <li><b>Consultez le cours du jour</b><span>Vous voyez chaque jour les prix adaptés à votre activité.</span></li>
+        <li><b>Commandez</b><span>Directement depuis votre compte, avant 11 h pour la plupart des produits.</span></li>
+      </ol>
+      <p style="margin:20px 0 0"><a class="btn navy" href="espace-clients.html">Créer mon compte / Espace clients</a></p>
+      <p class="also">Boucher, traiteur, Ehpad ou cantine ? Créez aussi votre compte : vous accédez au cours qui vous correspond.</p>
+      <h3 class="pros-sub">Une question ? Appelez-nous</h3>
       <div class="team">
         <div><b>Dimitri</b><small>Directeur</small><span class="nowrap">06 08 74 95 53</span></div>
         <div><b>Ronan</b><small>Cadre Commercial</small><span class="nowrap">07 88 30 82 41</span></div>
